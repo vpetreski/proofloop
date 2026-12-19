@@ -1,0 +1,140 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Run-length encoding, lossless and canonical · proofloop</title>
+<meta name="description" content="Write `encode`. Prove that decoding its output gives back the input exactly, and that the output is canonical: no empty runs, no two neighbouring runs with the same value. The second clause is what makes it compression and not a relabelling.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080a;--panel:#0e1014;--line:#1d2129;--ink:#e8eaed;--dim:#8a909c;--ok:#3cff9e;--bad:#ff4d5e;
+--warn:#ffb547;--acc:#7c5cff;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+--sans:"Space Grotesk",ui-sans-serif,system-ui,sans-serif}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;color:var(--ink);font:16px/1.55 var(--sans)}
+a{color:var(--ink);text-decoration-color:var(--acc);text-underline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 24px 80px}
+.top{display:flex;justify-content:space-between;align-items:center;font:13px var(--mono);color:var(--dim);
+border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:48px}
+.top b{color:var(--ink);letter-spacing:.08em}
+h1{font-size:clamp(40px,7vw,88px);line-height:.95;letter-spacing:-.03em;margin:0 0 20px;font-weight:700}
+h1 em{font-style:normal;color:var(--ok)}
+h2{font:600 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:56px 0 16px}
+.lede{font-size:20px;color:#c5c9d1;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:40px}
+.card{display:block;background:var(--panel);border:1px solid var(--line);padding:20px;text-decoration:none;
+transition:border-color .15s}.card:hover{border-color:var(--acc)}
+.card h3{margin:10px 0 8px;font-size:19px;line-height:1.2}.card p{margin:0;color:var(--dim);font:13px var(--mono)}
+.stamp{display:inline-block;font:700 12px var(--mono);letter-spacing:.16em;padding:4px 8px;border:2px solid}
+.proved{color:var(--ok);border-color:var(--ok)}.refuted{color:var(--warn);border-color:var(--warn)}
+.open{color:var(--dim);border-color:var(--line)}
+.big{font:800 clamp(56px,11vw,140px)/.9 var(--mono);letter-spacing:-.04em;margin:8px 0 24px}
+.big.proved{color:var(--ok);border:0}.big.refuted{color:var(--warn);border:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border:1px solid var(--line)}
+.facts div{padding:16px 18px;border-right:1px solid var(--line)}.facts div:last-child{border-right:0}
+.facts span{display:block;font:12px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
+.facts b{font:600 24px var(--mono)}
+pre{background:var(--panel);border:1px solid var(--line);padding:18px 20px;overflow:auto;font:13.5px/1.6 var(--mono);
+margin:0}pre .c{color:#6b7280}pre .k{color:#c4b5fd}pre .t{color:#7dd3fc}
+.rounds{display:flex;flex-direction:column;gap:6px}
+.r{display:grid;grid-template-columns:70px 160px 1fr;gap:14px;align-items:center;background:var(--panel);
+border-left:4px solid var(--bad);padding:10px 14px;font:13px var(--mono)}
+.r.holes{border-left-color:var(--warn)}.r.ok{border-left-color:var(--ok)}.r .msg{color:var(--dim);overflow:hidden;
+text-overflow:ellipsis;white-space:nowrap}
+.gate{list-style:none;padding:0;margin:0;font:14px var(--mono)}.gate li{padding:8px 0;border-bottom:1px solid var(--line)}
+.gate li:before{content:"✓  ";color:var(--ok);font-weight:700}
+.hash{font:12px var(--mono);color:var(--dim);word-break:break-all}
+details summary{cursor:pointer;font:13px var(--mono);color:var(--dim);margin-bottom:12px}
+.foot{margin-top:72px;border-top:1px solid var(--line);padding-top:18px;font:13px var(--mono);color:var(--dim)}
+.loop{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);margin-top:36px}
+.loop div{padding:22px;border-right:1px solid var(--line)}.loop div:last-child{border-right:0}
+.loop b{display:block;font:700 13px var(--mono);letter-spacing:.12em;margin-bottom:8px}
+table.bench{width:100%;border-collapse:collapse;font:14px var(--mono)}.bench th,.bench td{padding:10px 12px;
+border-bottom:1px solid var(--line);text-align:left}.bench th{color:var(--dim);font-weight:600;font-size:12px;
+letter-spacing:.1em;text-transform:uppercase}.okc{color:var(--ok)}.badc{color:var(--bad)}.dim{color:var(--dim)}
+@media(max-width:700px){.r{grid-template-columns:50px 1fr}.r .msg{grid-column:1/-1}.loop{grid-template-columns:1fr}
+.loop div{border-right:0;border-bottom:1px solid var(--line)}}
+</style></head><body><div class="wrap">
+<div class="top"><a href="index.html" style="text-decoration:none"><b>PROOFLOOP</b></a><span>the model proposes · the kernel disposes</span><a href="https://github.com/vpetreski/proofloop">github</a></div>
+<span class="stamp proved">PROVED</span><h1>Run-length encoding, lossless and canonical</h1><p class='lede'>Write `encode`. Prove that decoding its output gives back the input exactly, and that the output is canonical: no empty runs, no two neighbouring runs with the same value. The second clause is what makes it compression and not a relabelling.</p><div class="big proved">PROVED</div><div class="facts"><div><span>rounds</span><b>1</b></div><div><span>wall time</span><b>1.0 min</b></div><div><span>tokens in / out</span><b>368k / 5,599</b></div><div><span>kernel</span><b>accepted</b></div></div><h2>The spec · the only file a person reads</h2><pre><span class="c">-- Run-length encoding: [7, 7, 7, 2, 2, 9] is three 7s, two 2s, one 9.</span>
+<span class="k">from</span> Prim.Native.Nat <span class="k">use</span> <span class="t">ℕ</span>, ◌≤◌
+<span class="k">from</span> native.<span class="t">List</span> <span class="k">use</span> replicate
+<span class="k">from</span> std.<span class="t">List</span> <span class="k">use</span> <span class="t">List</span>, [], ◌∷◌, ◌++◌
+<span class="k">from</span> std.Logic <span class="k">use</span> ◌≢◌
+<span class="k">from</span> std.Path <span class="k">use</span> ◌≡◌
+
+<span class="c">-- One run: a value and how many times it repeats.</span>
+<span class="k">pub</span> <span class="k">data</span> <span class="t">Run</span> : <span class="k">Type</span> 0 <span class="k">where</span>
+  run : <span class="t">ℕ</span> → <span class="t">ℕ</span> → <span class="t">Run</span>
+
+<span class="c">-- What an encoding means: expand every run.</span>
+<span class="k">abbrev</span> <span class="k">pub</span> decode : <span class="t">List</span> <span class="t">Run</span> → <span class="t">List</span> <span class="t">ℕ</span>
+decode [] = []
+decode (run x n ∷ rs) = replicate n x ++ decode rs
+
+<span class="c">-- What a good encoding looks like: no empty runs, and no two neighbours with</span>
+<span class="c">-- the same value (they should have been one run). Without this, the identity</span>
+<span class="c">-- &quot;one run per element&quot; would pass, and nothing would be compressed.</span>
+<span class="k">abbrev</span> <span class="k">pub</span> Canonical : <span class="t">List</span> <span class="t">Run</span> → <span class="k">Type</span> 0
+Canonical [] = <span class="t">Unit</span>
+Canonical (run x n ∷ []) = 1 ≤ n
+Canonical (run x n ∷ run y m ∷ rs) = (1 ≤ n) × (x ≢ y) × Canonical (run y m ∷ rs)
+
+<span class="k">pub</span> <span class="k">record</span> <span class="t">Contract</span> : <span class="k">Type</span> 0 <span class="k">where</span>
+  <span class="k">pub</span> encode : <span class="t">List</span> <span class="t">ℕ</span> → <span class="t">List</span> <span class="t">Run</span>
+  <span class="k">pub</span> lossless : (xs : <span class="t">List</span> <span class="t">ℕ</span>) → decode (encode xs) ≡ xs
+  <span class="k">pub</span> canonical : (xs : <span class="t">List</span> <span class="t">ℕ</span>) → Canonical (encode xs)</pre><h2>The loop · every round the kernel judged</h2><div class='rounds'><div class='r ok'><b>#01</b><span>accepted</span><span class='msg'>accepted, then sealed and judged by the gate</span></div></div><h2>The gate · what had to hold</h2><ul class='gate'><li>no axioms, postulates or pragmas in Solution.antt</li><li>antt check src (no holes, no cache) exits 0</li><li>antt report verdict is &quot;accepted&quot;</li><li>no axioms reached</li><li>spec, harness and project file unchanged</li></ul><h2>The receipt</h2><p class='hash'>spec_sha256: d6cc78cb45211c12ed344453dc1dbaf1175ce6622db609d9c532f0dbb7635929</p><p class='hash'>statement_sha256: 28b5856e59186dc36f69f24a0e6b24008d5e932661987d441275ea101f95e7d5</p><p class='hash'>solution_sha256: 26a2826ffa87b5209df4cbafa5efe97b62a3d89ed68b3b2027fcba18a3802a28</p><p class='hash'>rattle_commit: 3237c1496bb7566637d2bacf51c67d8c984d4e56</p><p class='hash'>kernel_build: src-106e3ba63ce527d80e8984d9d6841d9962bb0dfc6dcfa0a0c08d77ffe1d913bf.unidentified-63281-1797640538557837000</p><p class='hash'>model: claude-opus-5-5 · effort high · checked 2026-12-19T00:35:39+00:00</p><h2>The proof · 57 lines you do not have to read</h2><details><summary>show the code and the proof Claude wrote</summary><pre><span class="k">from</span> Prim.Native.Nat <span class="k">use</span> suc, zero, <span class="t">ℕ</span>, ◌≤◌
+<span class="k">from</span> challenge.Spec <span class="k">use</span> Canonical, <span class="t">Contract</span>, <span class="t">Run</span>, decode, run
+<span class="k">from</span> native.Decide <span class="k">use</span> ℕ_discrete
+<span class="k">from</span> native.<span class="t">List</span> <span class="k">use</span> replicate
+<span class="k">from</span> std.<span class="t">List</span> <span class="k">use</span> <span class="t">List</span>, [], ◌∷◌, ◌++◌
+<span class="k">from</span> std.Logic <span class="k">use</span> ◌≢◌
+<span class="k">from</span> std.Path <span class="k">use</span> ap, refl, sym, ◌∙◌, ◌≡◌
+
+<span class="c">-- Add one value to the front of an encoding, given the decision x = y.</span>
+pushd : (x y n : <span class="t">ℕ</span>) → <span class="t">List</span> <span class="t">Run</span> → Dec (x ≡ y) → <span class="t">List</span> <span class="t">Run</span>
+pushd x y n rs (yes e) = run y (suc n) ∷ rs
+pushd x y n rs (no h) = run x 1 ∷ run y n ∷ rs
+
+push : <span class="t">ℕ</span> → <span class="t">List</span> <span class="t">Run</span> → <span class="t">List</span> <span class="t">Run</span>
+push x [] = run x 1 ∷ []
+push x (run y n ∷ rs) = pushd x y n rs (ℕ_discrete x y)
+
+<span class="k">pub</span> encode : <span class="t">List</span> <span class="t">ℕ</span> → <span class="t">List</span> <span class="t">Run</span>
+encode [] = []
+encode (x ∷ xs) = push x (encode xs)
+
+decode-pushd : (x y n : <span class="t">ℕ</span>) (rs : <span class="t">List</span> <span class="t">Run</span>) (d : Dec (x ≡ y)) →
+    decode (pushd x y n rs d) ≡ x ∷ (replicate n y ++ decode rs)
+<span class="k">unfolding</span> pushd replicate
+decode-pushd x y n rs (yes e) = ap (λ z. z ∷ (replicate n y ++ decode rs)) (sym e)
+decode-pushd x y n rs (no h) = refl
+
+decode-push : (x : <span class="t">ℕ</span>) (r : <span class="t">List</span> <span class="t">Run</span>) → decode (push x r) ≡ x ∷ decode r
+<span class="k">unfolding</span> push replicate
+decode-push x [] = refl
+decode-push x (run y n ∷ rs) = decode-pushd x y n rs (ℕ_discrete x y)
+
+<span class="k">pub</span> lossless : (xs : <span class="t">List</span> <span class="t">ℕ</span>) → decode (encode xs) ≡ xs
+<span class="k">unfolding</span> encode
+lossless [] = refl
+lossless (x ∷ xs) = decode-push x (encode xs) ∙ ap (λ t. x ∷ t) (lossless xs)
+
+canon-pushd : (x y n : <span class="t">ℕ</span>) (rs : <span class="t">List</span> <span class="t">Run</span>) (d : Dec (x ≡ y)) →
+    Canonical (run y n ∷ rs) → Canonical (pushd x y n rs d)
+<span class="k">unfolding</span> pushd
+canon-pushd x y n [] (yes e) c = omega
+canon-pushd x y n (run z m ∷ rs) (yes e) c = (omega, c.1, c.2)
+canon-pushd x y n [] (no h) c = (omega, h, c)
+canon-pushd x y n (run z m ∷ rs) (no h) c = (omega, h, c)
+
+canon-push : (x : <span class="t">ℕ</span>) (r : <span class="t">List</span> <span class="t">Run</span>) → Canonical r → Canonical (push x r)
+<span class="k">unfolding</span> push
+canon-push x [] c = omega
+canon-push x (run y n ∷ rs) c = canon-pushd x y n rs (ℕ_discrete x y) c
+
+<span class="k">pub</span> canonical : (xs : <span class="t">List</span> <span class="t">ℕ</span>) → Canonical (encode xs)
+<span class="k">unfolding</span> encode
+canonical [] = tt
+canonical (x ∷ xs) = canon-push x (encode xs) (canonical xs)
+
+<span class="k">pub</span> solution : <span class="t">Contract</span>
+solution = <span class="k">record</span> { encode = encode; lossless = lossless; canonical = canonical }</pre></details><div class="foot">Checked by AnTT, the proof checker of <a href="https://github.com/anthropics/rattle">Rattle</a>
+(research preview, not security audited). proofloop trusts AnTT's kernel and its own gate; read
+<a href="https://github.com/vpetreski/proofloop#what-you-trust">what you trust</a>. Code: <a href="https://github.com/vpetreski/proofloop">https://github.com/vpetreski/proofloop</a>.</div></div></body></html>

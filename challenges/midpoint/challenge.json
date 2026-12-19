@@ -1,0 +1,6 @@
+{
+  "order": 7,
+  "title": "The midpoint that fixed binary search",
+  "kind": "claim",
+  "summary": "A claim, not a contract: it may be true or false. Prove it, or prove its negation. Either answer is checked by the kernel, so a counterexample has to be a real one."
+}

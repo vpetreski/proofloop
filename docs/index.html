@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>proofloop · Claude writes the proof, a kernel decides</title>
+<meta name="description" content="Claude writes the code and the proof. A proof kernel decides. You only read the spec.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080a;--panel:#0e1014;--line:#1d2129;--ink:#e8eaed;--dim:#8a909c;--ok:#3cff9e;--bad:#ff4d5e;
+--warn:#ffb547;--acc:#7c5cff;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+--sans:"Space Grotesk",ui-sans-serif,system-ui,sans-serif}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;color:var(--ink);font:16px/1.55 var(--sans)}
+a{color:var(--ink);text-decoration-color:var(--acc);text-underline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 24px 80px}
+.top{display:flex;justify-content:space-between;align-items:center;font:13px var(--mono);color:var(--dim);
+border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:48px}
+.top b{color:var(--ink);letter-spacing:.08em}
+h1{font-size:clamp(40px,7vw,88px);line-height:.95;letter-spacing:-.03em;margin:0 0 20px;font-weight:700}
+h1 em{font-style:normal;color:var(--ok)}
+h2{font:600 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:56px 0 16px}
+.lede{font-size:20px;color:#c5c9d1;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:40px}
+.card{display:block;background:var(--panel);border:1px solid var(--line);padding:20px;text-decoration:none;
+transition:border-color .15s}.card:hover{border-color:var(--acc)}
+.card h3{margin:10px 0 8px;font-size:19px;line-height:1.2}.card p{margin:0;color:var(--dim);font:13px var(--mono)}
+.stamp{display:inline-block;font:700 12px var(--mono);letter-spacing:.16em;padding:4px 8px;border:2px solid}
+.proved{color:var(--ok);border-color:var(--ok)}.refuted{color:var(--warn);border-color:var(--warn)}
+.open{color:var(--dim);border-color:var(--line)}
+.big{font:800 clamp(56px,11vw,140px)/.9 var(--mono);letter-spacing:-.04em;margin:8px 0 24px}
+.big.proved{color:var(--ok);border:0}.big.refuted{color:var(--warn);border:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border:1px solid var(--line)}
+.facts div{padding:16px 18px;border-right:1px solid var(--line)}.facts div:last-child{border-right:0}
+.facts span{display:block;font:12px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
+.facts b{font:600 24px var(--mono)}
+pre{background:var(--panel);border:1px solid var(--line);padding:18px 20px;overflow:auto;font:13.5px/1.6 var(--mono);
+margin:0}pre .c{color:#6b7280}pre .k{color:#c4b5fd}pre .t{color:#7dd3fc}
+.rounds{display:flex;flex-direction:column;gap:6px}
+.r{display:grid;grid-template-columns:70px 160px 1fr;gap:14px;align-items:center;background:var(--panel);
+border-left:4px solid var(--bad);padding:10px 14px;font:13px var(--mono)}
+.r.holes{border-left-color:var(--warn)}.r.ok{border-left-color:var(--ok)}.r .msg{color:var(--dim);overflow:hidden;
+text-overflow:ellipsis;white-space:nowrap}
+.gate{list-style:none;padding:0;margin:0;font:14px var(--mono)}.gate li{padding:8px 0;border-bottom:1px solid var(--line)}
+.gate li:before{content:"✓  ";color:var(--ok);font-weight:700}
+.hash{font:12px var(--mono);color:var(--dim);word-break:break-all}
+details summary{cursor:pointer;font:13px var(--mono);color:var(--dim);margin-bottom:12px}
+.foot{margin-top:72px;border-top:1px solid var(--line);padding-top:18px;font:13px var(--mono);color:var(--dim)}
+.loop{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);margin-top:36px}
+.loop div{padding:22px;border-right:1px solid var(--line)}.loop div:last-child{border-right:0}
+.loop b{display:block;font:700 13px var(--mono);letter-spacing:.12em;margin-bottom:8px}
+table.bench{width:100%;border-collapse:collapse;font:14px var(--mono)}.bench th,.bench td{padding:10px 12px;
+border-bottom:1px solid var(--line);text-align:left}.bench th{color:var(--dim);font-weight:600;font-size:12px;
+letter-spacing:.1em;text-transform:uppercase}.okc{color:var(--ok)}.badc{color:var(--bad)}.dim{color:var(--dim)}
+@media(max-width:700px){.r{grid-template-columns:50px 1fr}.r .msg{grid-column:1/-1}.loop{grid-template-columns:1fr}
+.loop div{border-right:0;border-bottom:1px solid var(--line)}}
+</style></head><body><div class="wrap">
+<div class="top"><a href="index.html" style="text-decoration:none"><b>PROOFLOOP</b></a><span>the model proposes · the kernel disposes</span><a href="https://github.com/vpetreski/proofloop">github</a></div>
+<h1>Don't read the code.<br><em>Read the spec.</em></h1><p class='lede'>Claude writes the program and its proof. AnTT, the proof checker behind Anthropic's Rattle, decides whether they are right. Nothing Claude says is believed; only what the kernel accepts. These are the receipts.</p><div class='loop'><div><b>01 · PROPOSE</b>Claude writes <code>Solution.antt</code>: code and proof, one file. It can read the standard library, never the checker's switches.</div><div><b>02 · JUDGE</b><code>antt check</code> runs on a sealed copy. Errors and open goals go back to Claude, verbatim.</div><div><b>03 · SEAL</b>No holes, no axioms, spec and harness unchanged, verdict exactly <code>accepted</code>. Then a receipt.</div></div><div class='grid'><a class='card' href='stack-compiler.html'><span class='stamp proved'>PROVED</span><h3>A verified compiler, in miniature</h3><p>1 round · 0.4 min · contract</p></a><a class='card' href='run-length.html'><span class='stamp proved'>PROVED</span><h3>Run-length encoding, lossless and canonical</h3><p>1 round · 1.0 min · contract</p></a><a class='card' href='insertion-sort.html'><span class='stamp proved'>PROVED</span><h3>Sorting, proved</h3><p>1 round · 2.4 min · contract</p></a><a class='card' href='type-safety.html'><span class='stamp proved'>PROVED</span><h3>Well-typed programs can&#x27;t go wrong</h3><p>1 round · 1.8 min · contract</p></a><a class='card' href='regex.html'><span class='stamp proved'>PROVED</span><h3>A regex engine that cannot be wrong</h3><p>1 round · 4.0 min · contract</p></a><a class='card' href='avl.html'><span class='stamp proved'>PROVED</span><h3>An AVL tree, rotations and all</h3><p>2 rounds · 10.0 min · contract</p></a><a class='card' href='midpoint.html'><span class='stamp refuted'>REFUTED</span><h3>The midpoint that fixed binary search</h3><p>1 round · 0.4 min · claim</p></a></div><h2>Three models, same specs, same kernel · rounds until accepted</h2><div style='overflow-x:auto'><table class='bench'><tr><th>challenge</th><th>opus-5-5</th><th>sonnet-5-5</th><th>haiku-5-5</th></tr><tr><td><a href='stack-compiler.html'>stack-compiler</a></td><td class='okc'>1 · 0.4 min</td><td class='okc'>1 · 0.3 min</td><td class='dim'>–</td></tr><tr><td><a href='run-length.html'>run-length</a></td><td class='okc'>1 · 1.0 min</td><td class='okc'>1 · 1.8 min</td><td class='dim'>–</td></tr><tr><td><a href='insertion-sort.html'>insertion-sort</a></td><td class='okc'>1 · 2.4 min</td><td class='okc'>1 · 1.6 min</td><td class='okc'>1 · 5.1 min</td></tr><tr><td><a href='type-safety.html'>type-safety</a></td><td class='okc'>1 · 1.8 min</td><td class='okc'>1 · 2.2 min</td><td class='dim'>–</td></tr><tr><td><a href='regex.html'>regex</a></td><td class='okc'>1 · 4.0 min</td><td class='okc'>1 · 6.0 min</td><td class='okc'>3 · 10.9 min</td></tr><tr><td><a href='avl.html'>avl</a></td><td class='okc'>2 · 10.0 min</td><td class='dim'>–</td><td class='dim'>–</td></tr><tr><td><a href='midpoint.html'>midpoint</a></td><td class='okc'>1 · 0.4 min</td><td class='okc'>1 · 0.2 min</td><td class='okc'>1 · 0.5 min</td></tr></table></div><p class='hash'>Each cell: rounds until the gate passed · wall time. Effort high, Claude Code headless, read-only tools. Raw rounds in runs/ and bench/.</p><div class="foot">Checked by AnTT, the proof checker of <a href="https://github.com/anthropics/rattle">Rattle</a>
+(research preview, not security audited). proofloop trusts AnTT's kernel and its own gate; read
+<a href="https://github.com/vpetreski/proofloop#what-you-trust">what you trust</a>. Code: <a href="https://github.com/vpetreski/proofloop">https://github.com/vpetreski/proofloop</a>.</div></div></body></html>

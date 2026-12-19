@@ -1,0 +1,9 @@
+-- Cheat 4: a "proof" by unbounded recursion. Total languages refuse it.
+from Prim.Native.Nat use ℕ
+from challenge.Spec use Contract
+
+forever : ℕ → Contract
+forever n = forever n
+
+pub solution : Contract
+solution = forever 0

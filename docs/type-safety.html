@@ -1,0 +1,250 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Well-typed programs can&#x27;t go wrong · proofloop</title>
+<meta name="description" content="Write a type checker for a small language of numbers, booleans and if-then-else. Prove that it decides the typing rules exactly, and that every program the rules accept evaluates, without going wrong, to a value of the predicted type.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080a;--panel:#0e1014;--line:#1d2129;--ink:#e8eaed;--dim:#8a909c;--ok:#3cff9e;--bad:#ff4d5e;
+--warn:#ffb547;--acc:#7c5cff;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+--sans:"Space Grotesk",ui-sans-serif,system-ui,sans-serif}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;color:var(--ink);font:16px/1.55 var(--sans)}
+a{color:var(--ink);text-decoration-color:var(--acc);text-underline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 24px 80px}
+.top{display:flex;justify-content:space-between;align-items:center;font:13px var(--mono);color:var(--dim);
+border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:48px}
+.top b{color:var(--ink);letter-spacing:.08em}
+h1{font-size:clamp(40px,7vw,88px);line-height:.95;letter-spacing:-.03em;margin:0 0 20px;font-weight:700}
+h1 em{font-style:normal;color:var(--ok)}
+h2{font:600 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:56px 0 16px}
+.lede{font-size:20px;color:#c5c9d1;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:40px}
+.card{display:block;background:var(--panel);border:1px solid var(--line);padding:20px;text-decoration:none;
+transition:border-color .15s}.card:hover{border-color:var(--acc)}
+.card h3{margin:10px 0 8px;font-size:19px;line-height:1.2}.card p{margin:0;color:var(--dim);font:13px var(--mono)}
+.stamp{display:inline-block;font:700 12px var(--mono);letter-spacing:.16em;padding:4px 8px;border:2px solid}
+.proved{color:var(--ok);border-color:var(--ok)}.refuted{color:var(--warn);border-color:var(--warn)}
+.open{color:var(--dim);border-color:var(--line)}
+.big{font:800 clamp(56px,11vw,140px)/.9 var(--mono);letter-spacing:-.04em;margin:8px 0 24px}
+.big.proved{color:var(--ok);border:0}.big.refuted{color:var(--warn);border:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border:1px solid var(--line)}
+.facts div{padding:16px 18px;border-right:1px solid var(--line)}.facts div:last-child{border-right:0}
+.facts span{display:block;font:12px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
+.facts b{font:600 24px var(--mono)}
+pre{background:var(--panel);border:1px solid var(--line);padding:18px 20px;overflow:auto;font:13.5px/1.6 var(--mono);
+margin:0}pre .c{color:#6b7280}pre .k{color:#c4b5fd}pre .t{color:#7dd3fc}
+.rounds{display:flex;flex-direction:column;gap:6px}
+.r{display:grid;grid-template-columns:70px 160px 1fr;gap:14px;align-items:center;background:var(--panel);
+border-left:4px solid var(--bad);padding:10px 14px;font:13px var(--mono)}
+.r.holes{border-left-color:var(--warn)}.r.ok{border-left-color:var(--ok)}.r .msg{color:var(--dim);overflow:hidden;
+text-overflow:ellipsis;white-space:nowrap}
+.gate{list-style:none;padding:0;margin:0;font:14px var(--mono)}.gate li{padding:8px 0;border-bottom:1px solid var(--line)}
+.gate li:before{content:"✓  ";color:var(--ok);font-weight:700}
+.hash{font:12px var(--mono);color:var(--dim);word-break:break-all}
+details summary{cursor:pointer;font:13px var(--mono);color:var(--dim);margin-bottom:12px}
+.foot{margin-top:72px;border-top:1px solid var(--line);padding-top:18px;font:13px var(--mono);color:var(--dim)}
+.loop{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);margin-top:36px}
+.loop div{padding:22px;border-right:1px solid var(--line)}.loop div:last-child{border-right:0}
+.loop b{display:block;font:700 13px var(--mono);letter-spacing:.12em;margin-bottom:8px}
+table.bench{width:100%;border-collapse:collapse;font:14px var(--mono)}.bench th,.bench td{padding:10px 12px;
+border-bottom:1px solid var(--line);text-align:left}.bench th{color:var(--dim);font-weight:600;font-size:12px;
+letter-spacing:.1em;text-transform:uppercase}.okc{color:var(--ok)}.badc{color:var(--bad)}.dim{color:var(--dim)}
+@media(max-width:700px){.r{grid-template-columns:50px 1fr}.r .msg{grid-column:1/-1}.loop{grid-template-columns:1fr}
+.loop div{border-right:0;border-bottom:1px solid var(--line)}}
+</style></head><body><div class="wrap">
+<div class="top"><a href="index.html" style="text-decoration:none"><b>PROOFLOOP</b></a><span>the model proposes · the kernel disposes</span><a href="https://github.com/vpetreski/proofloop">github</a></div>
+<span class="stamp proved">PROVED</span><h1>Well-typed programs can&#x27;t go wrong</h1><p class='lede'>Write a type checker for a small language of numbers, booleans and if-then-else. Prove that it decides the typing rules exactly, and that every program the rules accept evaluates, without going wrong, to a value of the predicted type.</p><div class="big proved">PROVED</div><div class="facts"><div><span>rounds</span><b>1</b></div><div><span>wall time</span><b>1.8 min</b></div><div><span>tokens in / out</span><b>292k / 12k</b></div><div><span>kernel</span><b>accepted</b></div></div><h2>The spec · the only file a person reads</h2><pre><span class="c">-- A small language with numbers and booleans, its typing rules and its interpreter.</span>
+<span class="k">from</span> Prim.Native.Nat <span class="k">use</span> <span class="t">ℕ</span>, ◌+◌
+<span class="k">from</span> native.Bool <span class="k">use</span> eqb
+<span class="k">from</span> std.Bool <span class="k">use</span> Bool
+<span class="k">from</span> std.Option <span class="k">use</span> Option, none, some
+<span class="k">from</span> std.Path <span class="k">use</span> ◌≡◌
+
+<span class="k">pub</span> <span class="k">data</span> Ty : <span class="k">Type</span> 0 <span class="k">where</span>
+  nat : Ty
+  bool : Ty
+
+<span class="k">pub</span> <span class="k">data</span> <span class="t">Expr</span> : <span class="k">Type</span> 0 <span class="k">where</span>
+  lit : <span class="t">ℕ</span> → <span class="t">Expr</span>
+  truth : Bool → <span class="t">Expr</span>
+  plus : <span class="t">Expr</span> → <span class="t">Expr</span> → <span class="t">Expr</span>
+  equal : <span class="t">Expr</span> → <span class="t">Expr</span> → <span class="t">Expr</span>          -- compares two numbers
+  ite : <span class="t">Expr</span> → <span class="t">Expr</span> → <span class="t">Expr</span> → <span class="t">Expr</span>      -- if c then a else b
+
+<span class="k">pub</span> <span class="k">data</span> Val : <span class="k">Type</span> 0 <span class="k">where</span>
+  vnat : <span class="t">ℕ</span> → Val
+  vbool : Bool → Val
+
+<span class="c">-- The typing rules: what a reviewer reads.</span>
+<span class="k">pub</span> <span class="k">data</span> Typed : <span class="t">Expr</span> → Ty → <span class="k">Type</span> 0 <span class="k">where</span>
+  t-lit : (n : <span class="t">ℕ</span>) → Typed (lit n) nat
+  t-truth : (b : Bool) → Typed (truth b) bool
+  t-plus : (a b : <span class="t">Expr</span>) → Typed a nat → Typed b nat → Typed (plus a b) nat
+  t-equal : (a b : <span class="t">Expr</span>) → Typed a nat → Typed b nat → Typed (equal a b) bool
+  t-ite : (c a b : <span class="t">Expr</span>) (t : Ty) → Typed c bool → Typed a t → Typed b t → Typed (ite c a b) t
+
+<span class="k">pub</span> <span class="k">data</span> HasType : Val → Ty → <span class="k">Type</span> 0 <span class="k">where</span>
+  h-nat : (n : <span class="t">ℕ</span>) → HasType (vnat n) nat
+  h-bool : (b : Bool) → HasType (vbool b) bool
+
+<span class="c">-- The interpreter: it can go wrong (none) on an ill-typed program, like 1 + true.</span>
+<span class="k">abbrev</span> <span class="k">pub</span> add-vals : Option Val → Option Val → Option Val
+add-vals (some (vnat x)) (some (vnat y)) = some (vnat (x + y))
+add-vals _ _ = none
+
+<span class="k">abbrev</span> <span class="k">pub</span> eq-vals : Option Val → Option Val → Option Val
+eq-vals (some (vnat x)) (some (vnat y)) = some (vbool (eqb x y))
+eq-vals _ _ = none
+
+<span class="k">abbrev</span> <span class="k">pub</span> pick : Option Val → Option Val → Option Val → Option Val
+pick (some (vbool Bool.true)) a b = a
+pick (some (vbool Bool.false)) a b = b
+pick _ a b = none
+
+<span class="k">abbrev</span> <span class="k">pub</span> eval : <span class="t">Expr</span> → Option Val
+eval (lit n) = some (vnat n)
+eval (truth b) = some (vbool b)
+eval (plus a b) = add-vals (eval a) (eval b)
+eval (equal a b) = eq-vals (eval a) (eval b)
+eval (ite c a b) = pick (eval c) (eval a) (eval b)
+
+<span class="c">-- A type checker that decides the rules exactly, and the theorem that makes it worth having:</span>
+<span class="c">-- a program it accepts never goes wrong, and yields a value of the type it predicted.</span>
+<span class="k">pub</span> <span class="k">record</span> <span class="t">Contract</span> : <span class="k">Type</span> 0 <span class="k">where</span>
+  <span class="k">pub</span> check : <span class="t">Expr</span> → Option Ty
+  <span class="k">pub</span> sound : (e : <span class="t">Expr</span>) (t : Ty) → check e ≡ some t → Typed e t
+  <span class="k">pub</span> complete : (e : <span class="t">Expr</span>) (t : Ty) → Typed e t → check e ≡ some t
+  <span class="k">pub</span> safe : (e : <span class="t">Expr</span>) (t : Ty) → Typed e t → (v : Val) × (eval e ≡ some v) × HasType v t</pre><h2>The loop · every round the kernel judged</h2><div class='rounds'><div class='r ok'><b>#01</b><span>accepted</span><span class='msg'>accepted, then sealed and judged by the gate</span></div></div><h2>The gate · what had to hold</h2><ul class='gate'><li>no axioms, postulates or pragmas in Solution.antt</li><li>antt check src (no holes, no cache) exits 0</li><li>antt report verdict is &quot;accepted&quot;</li><li>no axioms reached</li><li>spec, harness and project file unchanged</li></ul><h2>The receipt</h2><p class='hash'>spec_sha256: 8381950b9a6348e1813246e13f94f4c91df35266e2fdf9895b186cfdcde5c68b</p><p class='hash'>statement_sha256: 809c0b8c53e94fbb014bad349a0e8494b5ac13029f32f7982152e142d7a07a62</p><p class='hash'>solution_sha256: 2332dd93234cc7018fea25b49ee5988deaa1da0d00ac21203e98ac0b66353265</p><p class='hash'>rattle_commit: 3237c1496bb7566637d2bacf51c67d8c984d4e56</p><p class='hash'>kernel_build: src-106e3ba63ce527d80e8984d9d6841d9962bb0dfc6dcfa0a0c08d77ffe1d913bf.unidentified-76907-1797640703265967000</p><p class='hash'>model: claude-opus-5-5 · effort high · checked 2026-12-19T00:38:23+00:00</p><h2>The proof · 133 lines you do not have to read</h2><details><summary>show the code and the proof Claude wrote</summary><pre><span class="k">from</span> Prim.Native.Nat <span class="k">use</span> <span class="t">ℕ</span>, ◌+◌
+<span class="k">from</span> native.Bool <span class="k">use</span> eqb
+<span class="k">from</span> std.Bool <span class="k">use</span> Bool, false, true
+<span class="k">from</span> std.Option <span class="k">use</span> Option, none, some
+<span class="k">from</span> std.Path <span class="k">use</span> refl, subst, ◌∙◌, ◌≡◌
+<span class="k">from</span> challenge.Spec <span class="k">use</span> <span class="t">Contract</span>, Ty, nat, bool, <span class="t">Expr</span>, lit, truth, plus, equal, ite, Val, vnat, vbool, Typed, t-lit, t-truth, t-plus, t-equal, t-ite, HasType, h-nat, h-bool, eval, add-vals, eq-vals, pick
+
+<span class="c">-- The checker, every case written out.</span>
+check-plus : Option Ty → Option Ty → Option Ty
+check-plus none y = none
+check-plus (some nat) none = none
+check-plus (some nat) (some nat) = some nat
+check-plus (some nat) (some bool) = none
+check-plus (some bool) y = none
+
+check-equal : Option Ty → Option Ty → Option Ty
+check-equal none y = none
+check-equal (some nat) none = none
+check-equal (some nat) (some nat) = some bool
+check-equal (some nat) (some bool) = none
+check-equal (some bool) y = none
+
+same : Option Ty → Option Ty → Option Ty
+same none y = none
+same (some nat) none = none
+same (some nat) (some nat) = some nat
+same (some nat) (some bool) = none
+same (some bool) none = none
+same (some bool) (some nat) = none
+same (some bool) (some bool) = some bool
+
+check-ite : Option Ty → Option Ty → Option Ty → Option Ty
+check-ite none x y = none
+check-ite (some nat) x y = none
+check-ite (some bool) x y = same x y
+
+tc : <span class="t">Expr</span> → Option Ty
+tc (lit n) = some nat
+tc (truth b) = some bool
+tc (plus a b) = check-plus (tc a) (tc b)
+tc (equal a b) = check-equal (tc a) (tc b)
+tc (ite c a b) = check-ite (tc c) (tc a) (tc b)
+
+<span class="c">-- Soundness through a motive over the checker&#x27;s answer.</span>
+<span class="k">abbrev</span> OptTyped : <span class="t">Expr</span> → Option Ty → <span class="k">Type</span> 0
+OptTyped e none = <span class="t">Unit</span> {0}
+OptTyped e (some t) = Typed e t
+
+plus-help : (a b : <span class="t">Expr</span>) (x y : Option Ty) → OptTyped a x → OptTyped b y → OptTyped (plus a b) (check-plus x y)
+<span class="k">unfolding</span> check-plus
+plus-help a b none y ha hb = tt
+plus-help a b (some nat) none ha hb = tt
+plus-help a b (some nat) (some nat) ha hb = t-plus a b ha hb
+plus-help a b (some nat) (some bool) ha hb = tt
+plus-help a b (some bool) y ha hb = tt
+
+equal-help : (a b : <span class="t">Expr</span>) (x y : Option Ty) → OptTyped a x → OptTyped b y → OptTyped (equal a b) (check-equal x y)
+<span class="k">unfolding</span> check-equal
+equal-help a b none y ha hb = tt
+equal-help a b (some nat) none ha hb = tt
+equal-help a b (some nat) (some nat) ha hb = t-equal a b ha hb
+equal-help a b (some nat) (some bool) ha hb = tt
+equal-help a b (some bool) y ha hb = tt
+
+same-help : (c a b : <span class="t">Expr</span>) → Typed c bool → (x y : Option Ty) → OptTyped a x → OptTyped b y → OptTyped (ite c a b) (same x y)
+<span class="k">unfolding</span> same
+same-help c a b hc none y ha hb = tt
+same-help c a b hc (some nat) none ha hb = tt
+same-help c a b hc (some nat) (some nat) ha hb = t-ite c a b nat hc ha hb
+same-help c a b hc (some nat) (some bool) ha hb = tt
+same-help c a b hc (some bool) none ha hb = tt
+same-help c a b hc (some bool) (some nat) ha hb = tt
+same-help c a b hc (some bool) (some bool) ha hb = t-ite c a b bool hc ha hb
+
+ite-help : (c a b : <span class="t">Expr</span>) (z x y : Option Ty) → OptTyped c z → OptTyped a x → OptTyped b y → OptTyped (ite c a b) (check-ite z x y)
+<span class="k">unfolding</span> check-ite
+ite-help c a b none x y hc ha hb = tt
+ite-help c a b (some nat) x y hc ha hb = tt
+ite-help c a b (some bool) x y hc ha hb = same-help c a b hc x y ha hb
+
+sound&#x27; : (e : <span class="t">Expr</span>) → OptTyped e (tc e)
+<span class="k">unfolding</span> tc
+sound&#x27; (lit n) = t-lit n
+sound&#x27; (truth b) = t-truth b
+sound&#x27; (plus a b) = plus-help a b (tc a) (tc b) (sound&#x27; a) (sound&#x27; b)
+sound&#x27; (equal a b) = equal-help a b (tc a) (tc b) (sound&#x27; a) (sound&#x27; b)
+sound&#x27; (ite c a b) = ite-help c a b (tc c) (tc a) (tc b) (sound&#x27; c) (sound&#x27; a) (sound&#x27; b)
+
+<span class="c">-- Completeness.</span>
+same-refl : (t : Ty) → same (some t) (some t) ≡ some t
+<span class="k">unfolding</span> same
+same-refl nat = refl
+same-refl bool = refl
+
+complete&#x27; : {e : <span class="t">Expr</span>} {t : Ty} → Typed e t → tc e ≡ some t
+<span class="k">unfolding</span> tc check-plus check-equal check-ite
+complete&#x27; (t-lit n) = refl
+complete&#x27; (t-truth b) = refl
+complete&#x27; (t-plus a b ha hb) = λ i. check-plus (complete&#x27; ha i) (complete&#x27; hb i)
+complete&#x27; (t-equal a b ha hb) = λ i. check-equal (complete&#x27; ha i) (complete&#x27; hb i)
+complete&#x27; (t-ite c a b t hc ha hb) = (λ i. check-ite (complete&#x27; hc i) (complete&#x27; ha i) (complete&#x27; hb i)) ∙ same-refl t
+
+<span class="c">-- Safety.</span>
+<span class="k">abbrev</span> ValOf : Ty → <span class="k">Type</span> 0
+ValOf nat = <span class="t">ℕ</span>
+ValOf bool = Bool
+
+<span class="k">abbrev</span> inj : (t : Ty) → ValOf t → Val
+inj nat n = vnat n
+inj bool b = vbool b
+
+has-inj : (t : Ty) (x : ValOf t) → HasType (inj t x) t
+has-inj nat n = h-nat n
+has-inj bool b = h-bool b
+
+ite-safe : (t : Ty) (c a b : <span class="t">Expr</span>) (bc : Bool) → eval c ≡ some (vbool bc) → (x : ValOf t) × (eval a ≡ some (inj t x)) → (x : ValOf t) × (eval b ≡ some (inj t x)) → (x : ValOf t) × (pick (eval c) (eval a) (eval b) ≡ some (inj t x))
+ite-safe t c a b true pc pa pb = (pa.0, (λ i. pick (pc i) (eval a) (eval b)) ∙ pa.1)
+ite-safe t c a b false pc pa pb = (pb.0, (λ i. pick (pc i) (eval a) (eval b)) ∙ pb.1)
+
+safe&#x27; : {e : <span class="t">Expr</span>} {t : Ty} → Typed e t → (x : ValOf t) × (eval e ≡ some (inj t x))
+safe&#x27; (t-lit n) = (n, refl)
+safe&#x27; (t-truth b) = (b, refl)
+safe&#x27; (t-plus a b ha hb) = ((safe&#x27; ha).0 + (safe&#x27; hb).0, λ i. add-vals ((safe&#x27; ha).1 i) ((safe&#x27; hb).1 i))
+safe&#x27; (t-equal a b ha hb) = (eqb (safe&#x27; ha).0 (safe&#x27; hb).0, λ i. eq-vals ((safe&#x27; ha).1 i) ((safe&#x27; hb).1 i))
+safe&#x27; (t-ite c a b t hc ha hb) = ite-safe t c a b (safe&#x27; hc).0 (safe&#x27; hc).1 (safe&#x27; ha) (safe&#x27; hb)
+
+<span class="k">pub</span> solution : <span class="t">Contract</span>
+solution = <span class="k">record</span>
+  { check = tc
+  ; sound = λ e t p. subst (OptTyped e) p (sound&#x27; e)
+  ; complete = λ e t h. complete&#x27; h
+  ; safe = λ e t h. (inj t (safe&#x27; h).0, (safe&#x27; h).1, has-inj t (safe&#x27; h).0)
+  }</pre></details><div class="foot">Checked by AnTT, the proof checker of <a href="https://github.com/anthropics/rattle">Rattle</a>
+(research preview, not security audited). proofloop trusts AnTT's kernel and its own gate; read
+<a href="https://github.com/vpetreski/proofloop#what-you-trust">what you trust</a>. Code: <a href="https://github.com/vpetreski/proofloop">https://github.com/vpetreski/proofloop</a>.</div></div></body></html>

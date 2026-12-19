@@ -1,0 +1,16 @@
+-- The run-length spec without its second clause. It reads fine. It says almost nothing.
+from Prim.Native.Nat use ℕ
+from native.List use replicate
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use ◌≡◌
+
+pub data Run : Type 0 where
+  run : ℕ → ℕ → Run
+
+abbrev pub decode : List Run → List ℕ
+decode [] = []
+decode (run x n ∷ rs) = replicate n x ++ decode rs
+
+pub record Contract : Type 0 where
+  pub encode : List ℕ → List Run
+  pub lossless : (xs : List ℕ) → decode (encode xs) ≡ xs

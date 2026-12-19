@@ -1,0 +1,6 @@
+{
+  "order": 4,
+  "title": "Well-typed programs can't go wrong",
+  "kind": "contract",
+  "summary": "Write a type checker for a small language of numbers, booleans and if-then-else. Prove that it decides the typing rules exactly, and that every program the rules accept evaluates, without going wrong, to a value of the predicted type."
+}

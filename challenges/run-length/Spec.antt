@@ -1,0 +1,28 @@
+-- Run-length encoding: [7, 7, 7, 2, 2, 9] is three 7s, two 2s, one 9.
+from Prim.Native.Nat use ℕ, ◌≤◌
+from native.List use replicate
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use ◌≢◌
+from std.Path use ◌≡◌
+
+-- One run: a value and how many times it repeats.
+pub data Run : Type 0 where
+  run : ℕ → ℕ → Run
+
+-- What an encoding means: expand every run.
+abbrev pub decode : List Run → List ℕ
+decode [] = []
+decode (run x n ∷ rs) = replicate n x ++ decode rs
+
+-- What a good encoding looks like: no empty runs, and no two neighbours with
+-- the same value (they should have been one run). Without this, the identity
+-- "one run per element" would pass, and nothing would be compressed.
+abbrev pub Canonical : List Run → Type 0
+Canonical [] = Unit
+Canonical (run x n ∷ []) = 1 ≤ n
+Canonical (run x n ∷ run y m ∷ rs) = (1 ≤ n) × (x ≢ y) × Canonical (run y m ∷ rs)
+
+pub record Contract : Type 0 where
+  pub encode : List ℕ → List Run
+  pub lossless : (xs : List ℕ) → decode (encode xs) ≡ xs
+  pub canonical : (xs : List ℕ) → Canonical (encode xs)

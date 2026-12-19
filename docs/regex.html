@@ -1,0 +1,280 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>A regex engine that cannot be wrong · proofloop</title>
+<meta name="description" content="Write a matcher for regular expressions with alternation, sequence and Kleene star. Prove it sound (true only on words the rules allow) and complete (true on every such word). Derivatives, backtracking, anything goes, as long as it terminates and the kernel accepts both proofs.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080a;--panel:#0e1014;--line:#1d2129;--ink:#e8eaed;--dim:#8a909c;--ok:#3cff9e;--bad:#ff4d5e;
+--warn:#ffb547;--acc:#7c5cff;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+--sans:"Space Grotesk",ui-sans-serif,system-ui,sans-serif}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;color:var(--ink);font:16px/1.55 var(--sans)}
+a{color:var(--ink);text-decoration-color:var(--acc);text-underline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 24px 80px}
+.top{display:flex;justify-content:space-between;align-items:center;font:13px var(--mono);color:var(--dim);
+border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:48px}
+.top b{color:var(--ink);letter-spacing:.08em}
+h1{font-size:clamp(40px,7vw,88px);line-height:.95;letter-spacing:-.03em;margin:0 0 20px;font-weight:700}
+h1 em{font-style:normal;color:var(--ok)}
+h2{font:600 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:56px 0 16px}
+.lede{font-size:20px;color:#c5c9d1;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:40px}
+.card{display:block;background:var(--panel);border:1px solid var(--line);padding:20px;text-decoration:none;
+transition:border-color .15s}.card:hover{border-color:var(--acc)}
+.card h3{margin:10px 0 8px;font-size:19px;line-height:1.2}.card p{margin:0;color:var(--dim);font:13px var(--mono)}
+.stamp{display:inline-block;font:700 12px var(--mono);letter-spacing:.16em;padding:4px 8px;border:2px solid}
+.proved{color:var(--ok);border-color:var(--ok)}.refuted{color:var(--warn);border-color:var(--warn)}
+.open{color:var(--dim);border-color:var(--line)}
+.big{font:800 clamp(56px,11vw,140px)/.9 var(--mono);letter-spacing:-.04em;margin:8px 0 24px}
+.big.proved{color:var(--ok);border:0}.big.refuted{color:var(--warn);border:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border:1px solid var(--line)}
+.facts div{padding:16px 18px;border-right:1px solid var(--line)}.facts div:last-child{border-right:0}
+.facts span{display:block;font:12px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
+.facts b{font:600 24px var(--mono)}
+pre{background:var(--panel);border:1px solid var(--line);padding:18px 20px;overflow:auto;font:13.5px/1.6 var(--mono);
+margin:0}pre .c{color:#6b7280}pre .k{color:#c4b5fd}pre .t{color:#7dd3fc}
+.rounds{display:flex;flex-direction:column;gap:6px}
+.r{display:grid;grid-template-columns:70px 160px 1fr;gap:14px;align-items:center;background:var(--panel);
+border-left:4px solid var(--bad);padding:10px 14px;font:13px var(--mono)}
+.r.holes{border-left-color:var(--warn)}.r.ok{border-left-color:var(--ok)}.r .msg{color:var(--dim);overflow:hidden;
+text-overflow:ellipsis;white-space:nowrap}
+.gate{list-style:none;padding:0;margin:0;font:14px var(--mono)}.gate li{padding:8px 0;border-bottom:1px solid var(--line)}
+.gate li:before{content:"✓  ";color:var(--ok);font-weight:700}
+.hash{font:12px var(--mono);color:var(--dim);word-break:break-all}
+details summary{cursor:pointer;font:13px var(--mono);color:var(--dim);margin-bottom:12px}
+.foot{margin-top:72px;border-top:1px solid var(--line);padding-top:18px;font:13px var(--mono);color:var(--dim)}
+.loop{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);margin-top:36px}
+.loop div{padding:22px;border-right:1px solid var(--line)}.loop div:last-child{border-right:0}
+.loop b{display:block;font:700 13px var(--mono);letter-spacing:.12em;margin-bottom:8px}
+table.bench{width:100%;border-collapse:collapse;font:14px var(--mono)}.bench th,.bench td{padding:10px 12px;
+border-bottom:1px solid var(--line);text-align:left}.bench th{color:var(--dim);font-weight:600;font-size:12px;
+letter-spacing:.1em;text-transform:uppercase}.okc{color:var(--ok)}.badc{color:var(--bad)}.dim{color:var(--dim)}
+@media(max-width:700px){.r{grid-template-columns:50px 1fr}.r .msg{grid-column:1/-1}.loop{grid-template-columns:1fr}
+.loop div{border-right:0;border-bottom:1px solid var(--line)}}
+</style></head><body><div class="wrap">
+<div class="top"><a href="index.html" style="text-decoration:none"><b>PROOFLOOP</b></a><span>the model proposes · the kernel disposes</span><a href="https://github.com/vpetreski/proofloop">github</a></div>
+<span class="stamp proved">PROVED</span><h1>A regex engine that cannot be wrong</h1><p class='lede'>Write a matcher for regular expressions with alternation, sequence and Kleene star. Prove it sound (true only on words the rules allow) and complete (true on every such word). Derivatives, backtracking, anything goes, as long as it terminates and the kernel accepts both proofs.</p><div class="big proved">PROVED</div><div class="facts"><div><span>rounds</span><b>1</b></div><div><span>wall time</span><b>4.0 min</b></div><div><span>tokens in / out</span><b>837k / 27k</b></div><div><span>kernel</span><b>accepted</b></div></div><h2>The spec · the only file a person reads</h2><pre><span class="c">-- Regular expressions over natural-number symbols, and what it means to match one.</span>
+<span class="k">from</span> Prim.Native.Nat <span class="k">use</span> <span class="t">ℕ</span>
+<span class="k">from</span> std.Bool <span class="k">use</span> Bool, true
+<span class="k">from</span> std.<span class="t">List</span> <span class="k">use</span> <span class="t">List</span>, [], ◌∷◌, ◌++◌
+<span class="k">from</span> std.Path <span class="k">use</span> ◌≡◌
+
+<span class="k">pub</span> <span class="k">data</span> Regex : <span class="k">Type</span> 0 <span class="k">where</span>
+  nothing : Regex                 -- matches no word
+  empty : Regex                   -- matches only the empty word
+  sym : <span class="t">ℕ</span> → Regex                 -- matches one symbol
+  alt : Regex → Regex → Regex     -- r | s
+  seq : Regex → Regex → Regex     -- r s
+  star : Regex → Regex            -- r*
+
+<span class="c">-- The meaning, as rules a reviewer can check against any textbook.</span>
+<span class="k">pub</span> <span class="k">data</span> Matches : Regex → <span class="t">List</span> <span class="t">ℕ</span> → <span class="k">Type</span> 0 <span class="k">where</span>
+  m-empty : Matches empty []
+  m-sym : (c : <span class="t">ℕ</span>) → Matches (sym c) (c ∷ [])
+  m-left : (r s : Regex) (w : <span class="t">List</span> <span class="t">ℕ</span>) → Matches r w → Matches (alt r s) w
+  m-right : (r s : Regex) (w : <span class="t">List</span> <span class="t">ℕ</span>) → Matches s w → Matches (alt r s) w
+  m-seq : (r s : Regex) (u v : <span class="t">List</span> <span class="t">ℕ</span>) → Matches r u → Matches s v → Matches (seq r s) (u ++ v)
+  m-none : (r : Regex) → Matches (star r) []
+  m-more : (r : Regex) (u v : <span class="t">List</span> <span class="t">ℕ</span>) → Matches r u → Matches (star r) v → Matches (star r) (u ++ v)
+
+<span class="c">-- Any matcher, as long as it says true exactly on the words the rules allow.</span>
+<span class="k">pub</span> <span class="k">record</span> <span class="t">Contract</span> : <span class="k">Type</span> 0 <span class="k">where</span>
+  <span class="k">pub</span> matches : Regex → <span class="t">List</span> <span class="t">ℕ</span> → Bool
+  <span class="k">pub</span> sound : (r : Regex) (w : <span class="t">List</span> <span class="t">ℕ</span>) → matches r w ≡ true → Matches r w
+  <span class="k">pub</span> complete : (r : Regex) (w : <span class="t">List</span> <span class="t">ℕ</span>) → Matches r w → matches r w ≡ true</pre><h2>The loop · every round the kernel judged</h2><div class='rounds'><div class='r ok'><b>#01</b><span>accepted</span><span class='msg'>accepted, then sealed and judged by the gate</span></div></div><h2>The gate · what had to hold</h2><ul class='gate'><li>no axioms, postulates or pragmas in Solution.antt</li><li>antt check src (no holes, no cache) exits 0</li><li>antt report verdict is &quot;accepted&quot;</li><li>no axioms reached</li><li>spec, harness and project file unchanged</li></ul><h2>The receipt</h2><p class='hash'>spec_sha256: 58e9931f4be2d84fdb81660b766ab8d774cd39729664cc15a41f827136f741f0</p><p class='hash'>statement_sha256: f166678b9112f669e60ca9e2b31566b117c91725ffc275d8c45d19f2b6fdf804</p><p class='hash'>solution_sha256: a0cbbe52854d0e33949daab1e93144e209a1833eda07c8a9a1b18377aec1d6b7</p><p class='hash'>rattle_commit: 3237c1496bb7566637d2bacf51c67d8c984d4e56</p><p class='hash'>kernel_build: src-106e3ba63ce527d80e8984d9d6841d9962bb0dfc6dcfa0a0c08d77ffe1d913bf.unidentified-90655-1797640832797242000</p><p class='hash'>model: claude-opus-5-5 · effort high · checked 2026-12-19T00:40:33+00:00</p><h2>The proof · 196 lines you do not have to read</h2><details><summary>show the code and the proof Claude wrote</summary><pre><span class="k">from</span> challenge.Spec <span class="k">use</span>
+    <span class="t">Contract</span>, Matches, Regex, alt, empty, m-empty, m-left, m-more, m-none, m-right, m-seq,
+    m-sym, nothing, seq, star, sym
+<span class="k">from</span> Prim.Native.Nat <span class="k">use</span> <span class="t">ℕ</span>
+<span class="k">from</span> native.Bool <span class="k">use</span> eqb, eqb-eq-true_iff
+<span class="k">from</span> std.Bool <span class="k">use</span> Bool, cond, false, false≢true, true
+<span class="k">from</span> std.<span class="t">List</span> <span class="k">use</span>
+    <span class="t">List</span>, [], cons≢nil, head-eq_of_cons-eq, nil≢cons, tail-eq_of_cons-eq, ◌++◌, ◌∷◌
+<span class="k">from</span> std.Logic <span class="k">use</span> inl, inr, ◌⊎◌
+<span class="k">from</span> std.Path <span class="k">use</span> ap, refl, subst, sym as psym, ◌≡◌
+
+<span class="c">-- Boolean helpers on `cond`, which computes.</span>
+or-l : (a b : Bool) → a ≡ true → cond a true b ≡ true
+or-l true b e = refl
+or-l false b e = absurd (false≢true e)
+
+or-r : (a b : Bool) → b ≡ true → cond a true b ≡ true
+or-r true b e = refl
+or-r false b e = e
+
+or-inv : (a b : Bool) → cond a true b ≡ true → (a ≡ true) ⊎ (b ≡ true)
+or-inv true b e = inl refl
+or-inv false b e = inr e
+
+and-intro : (a b : Bool) → a ≡ true → b ≡ true → cond a b false ≡ true
+and-intro true b e f = f
+and-intro false b e f = absurd (false≢true e)
+
+and-inv : (a b : Bool) → cond a b false ≡ true → (a ≡ true) × (b ≡ true)
+and-inv true b e = (refl, e)
+and-inv false b e = absurd (false≢true e)
+
+<span class="c">-- The matcher: Brzozowski derivatives.</span>
+nullable : Regex → Bool
+nullable nothing = false
+nullable empty = true
+nullable (sym d) = false
+nullable (alt r s) = cond (nullable r) true (nullable s)
+nullable (seq r s) = cond (nullable r) (nullable s) false
+nullable (star r) = true
+
+deriv : <span class="t">ℕ</span> → Regex → Regex
+deriv c nothing = nothing
+deriv c empty = nothing
+deriv c (sym d) = cond (eqb c d) empty nothing
+deriv c (alt r s) = alt (deriv c r) (deriv c s)
+deriv c (seq r s) = alt (seq (deriv c r) s) (cond (nullable r) (deriv c s) nothing)
+deriv c (star r) = seq (deriv c r) (star r)
+
+derivs : <span class="t">List</span> <span class="t">ℕ</span> → Regex → Regex
+derivs [] r = r
+derivs (c ∷ w) r = derivs w (deriv c r)
+
+run : Regex → <span class="t">List</span> <span class="t">ℕ</span> → Bool
+run r w = nullable (derivs w r)
+
+<span class="c">-- Inversions.</span>
+inv-nothing : {w : <span class="t">List</span> <span class="t">ℕ</span>} → Matches nothing w → ⊥
+inv-nothing = <span class="k">elim</span> [ ]
+
+inv-empty : {w : <span class="t">List</span> <span class="t">ℕ</span>} → Matches empty w → w ≡ []
+inv-empty m-empty = refl
+
+inv-alt : {a b : Regex} {w : <span class="t">List</span> <span class="t">ℕ</span>} → Matches (alt a b) w → Matches a w ⊎ Matches b w
+inv-alt (m-left x y v m) = inl m
+inv-alt (m-right x y v m) = inr m
+
+inv-seq :
+    {a b : Regex} {w : <span class="t">List</span> <span class="t">ℕ</span>} → Matches (seq a b) w →
+    (u : <span class="t">List</span> <span class="t">ℕ</span>) × (v : <span class="t">List</span> <span class="t">ℕ</span>) × (w ≡ u ++ v) × Matches a u × Matches b v
+inv-seq (m-seq x y u v mu mv) = (u, v, refl, mu, mv)
+
+pick-inv : (b : Bool) (x : Regex) (w : <span class="t">List</span> <span class="t">ℕ</span>) → Matches (cond b x nothing) w → (b ≡ true) × Matches x w
+pick-inv true x w m = (refl, m)
+pick-inv false x w m = absurd (inv-nothing m)
+
+<span class="c">-- List splits.</span>
+split-nil : (u v : <span class="t">List</span> <span class="t">ℕ</span>) → u ++ v ≡ [] → (u ≡ []) × (v ≡ [])
+<span class="k">unfolding</span> ◌++◌
+split-nil [] v e = (refl, e)
+split-nil (a ∷ u) v e = absurd (cons≢nil e)
+
+split-cons :
+    (u v : <span class="t">List</span> <span class="t">ℕ</span>) (c : <span class="t">ℕ</span>) (w : <span class="t">List</span> <span class="t">ℕ</span>) → u ++ v ≡ c ∷ w →
+    ((u ≡ []) × (v ≡ c ∷ w)) ⊎ ((t : <span class="t">List</span> <span class="t">ℕ</span>) × (u ≡ c ∷ t) × (w ≡ t ++ v))
+<span class="k">unfolding</span> ◌++◌
+split-cons [] v c w e = inl (refl, e)
+split-cons (a ∷ u) v c w e =
+    inr (u, ap (λ (x : <span class="t">ℕ</span>). x ∷ u) (head-eq_of_cons-eq e), psym (tail-eq_of_cons-eq e))
+
+<span class="c">-- Nullability.</span>
+nullable-sound : (r : Regex) → nullable r ≡ true → Matches r []
+<span class="k">unfolding</span> nullable ◌++◌
+nullable-sound nothing e = absurd (false≢true e)
+nullable-sound empty e = m-empty
+nullable-sound (sym d) e = absurd (false≢true e)
+nullable-sound (alt r s) e =
+    <span class="k">elim</span> (or-inv (nullable r) (nullable s) e)
+      [ inl h ↦ m-left r s [] (nullable-sound r h)
+      | inr h ↦ m-right r s [] (nullable-sound s h) ]
+nullable-sound (seq r s) e =
+    <span class="k">let</span> q = and-inv (nullable r) (nullable s) e <span class="k">in</span>
+    m-seq r s [] [] (nullable-sound r q.0) (nullable-sound s q.1)
+nullable-sound (star r) e = m-none r
+
+nullable-complete : {r : Regex} {w : <span class="t">List</span> <span class="t">ℕ</span>} → Matches r w → w ≡ [] → nullable r ≡ true
+<span class="k">unfolding</span> nullable
+nullable-complete m-empty e = refl
+nullable-complete (m-sym c) e = absurd (cons≢nil e)
+nullable-complete (m-left r s w m) e = or-l (nullable r) (nullable s) (nullable-complete m e)
+nullable-complete (m-right r s w m) e = or-r (nullable r) (nullable s) (nullable-complete m e)
+nullable-complete (m-seq r s u v mr ms) e =
+    <span class="k">let</span> q = split-nil u v e <span class="k">in</span>
+    and-intro (nullable r) (nullable s) (nullable-complete mr q.0) (nullable-complete ms q.1)
+nullable-complete (m-none r) e = refl
+nullable-complete (m-more r u v mu mv) e = refl
+
+<span class="c">-- Derivatives.</span>
+deriv-sound : (c : <span class="t">ℕ</span>) (r : Regex) (w : <span class="t">List</span> <span class="t">ℕ</span>) → Matches (deriv c r) w → Matches r (c ∷ w)
+<span class="k">unfolding</span> deriv ◌++◌
+deriv-sound c nothing w m = absurd (inv-nothing m)
+deriv-sound c empty w m = absurd (inv-nothing m)
+deriv-sound c (sym d) w m =
+    <span class="k">let</span> q = pick-inv (eqb c d) empty w m <span class="k">in</span>
+    subst (λ (x : <span class="t">ℕ</span>). Matches (sym d) (x ∷ w)) (psym ((eqb-eq-true_iff c d).0 q.0))
+      (subst (λ (y : <span class="t">List</span> <span class="t">ℕ</span>). Matches (sym d) (d ∷ y)) (psym (inv-empty q.1)) (m-sym d))
+deriv-sound c (alt r s) w m =
+    <span class="k">elim</span> (inv-alt m)
+      [ inl h ↦ m-left r s (c ∷ w) (deriv-sound c r w h)
+      | inr h ↦ m-right r s (c ∷ w) (deriv-sound c s w h) ]
+deriv-sound c (seq r s) w m =
+    <span class="k">elim</span> (inv-alt m)
+      [ inl h ↦
+          <span class="k">let</span> p = inv-seq h <span class="k">in</span>
+          subst (λ (y : <span class="t">List</span> <span class="t">ℕ</span>). Matches (seq r s) (c ∷ y)) (psym p.2)
+            (m-seq r s (c ∷ p.0) p.1 (deriv-sound c r p.0 p.3) p.4)
+      | inr h ↦
+          <span class="k">let</span> q = pick-inv (nullable r) (deriv c s) w h <span class="k">in</span>
+          m-seq r s [] (c ∷ w) (nullable-sound r q.0) (deriv-sound c s w q.1) ]
+deriv-sound c (star r) w m =
+    <span class="k">let</span> p = inv-seq m <span class="k">in</span>
+    subst (λ (y : <span class="t">List</span> <span class="t">ℕ</span>). Matches (star r) (c ∷ y)) (psym p.2)
+      (m-more r (c ∷ p.0) p.1 (deriv-sound c r p.0 p.3) p.4)
+
+deriv-complete :
+    {r : Regex} {x : <span class="t">List</span> <span class="t">ℕ</span>} → Matches r x → (c : <span class="t">ℕ</span>) (w : <span class="t">List</span> <span class="t">ℕ</span>) → x ≡ c ∷ w →
+    Matches (deriv c r) w
+<span class="k">unfolding</span> deriv
+deriv-complete m-empty c w e = absurd (nil≢cons e)
+deriv-complete (m-sym d) c w e =
+    subst (λ (y : <span class="t">List</span> <span class="t">ℕ</span>). Matches (deriv c (sym d)) y) (tail-eq_of_cons-eq e)
+      (subst (λ (b : Bool). Matches (cond b empty nothing) [])
+        (psym ((eqb-eq-true_iff c d).1 (psym (head-eq_of_cons-eq e)))) m-empty)
+deriv-complete (m-left r s v m) c w e =
+    m-left (deriv c r) (deriv c s) w (deriv-complete m c w e)
+deriv-complete (m-right r s v m) c w e =
+    m-right (deriv c r) (deriv c s) w (deriv-complete m c w e)
+deriv-complete (m-seq r s u v mr ms) c w e =
+    <span class="k">elim</span> (split-cons u v c w e)
+      [ inl h ↦
+          m-right (seq (deriv c r) s) (cond (nullable r) (deriv c s) nothing) w
+            (subst (λ (b : Bool). Matches (cond b (deriv c s) nothing) w)
+              (psym (nullable-complete mr h.0)) (deriv-complete ms c w h.1))
+      | inr h ↦
+          m-left (seq (deriv c r) s) (cond (nullable r) (deriv c s) nothing) w
+            (subst (λ (y : <span class="t">List</span> <span class="t">ℕ</span>). Matches (seq (deriv c r) s) y) (psym h.2)
+              (m-seq (deriv c r) s h.0 v (deriv-complete mr c h.0 h.1) ms)) ]
+deriv-complete (m-none r) c w e = absurd (nil≢cons e)
+deriv-complete (m-more r u v mu mv) c w e =
+    <span class="k">elim</span> (split-cons u v c w e)
+      [ inl h ↦ deriv-complete mv c w h.1
+      | inr h ↦
+          subst (λ (y : <span class="t">List</span> <span class="t">ℕ</span>). Matches (seq (deriv c r) (star r)) y) (psym h.2)
+            (m-seq (deriv c r) (star r) h.0 v (deriv-complete mu c h.0 h.1) mv) ]
+
+<span class="c">-- Whole words.</span>
+msound : (w : <span class="t">List</span> <span class="t">ℕ</span>) (r : Regex) → nullable (derivs w r) ≡ true → Matches r w
+<span class="k">unfolding</span> derivs
+msound [] r e = nullable-sound r e
+msound (c ∷ w) r e = deriv-sound c r w (msound w (deriv c r) e)
+
+mcomplete : (w : <span class="t">List</span> <span class="t">ℕ</span>) (r : Regex) → Matches r w → nullable (derivs w r) ≡ true
+<span class="k">unfolding</span> derivs
+mcomplete [] r m = nullable-complete m refl
+mcomplete (c ∷ w) r m = mcomplete w (deriv c r) (deriv-complete m c w refl)
+
+run-sound : (r : Regex) (w : <span class="t">List</span> <span class="t">ℕ</span>) → run r w ≡ true → Matches r w
+<span class="k">unfolding</span> run
+run-sound r w e = msound w r e
+
+run-complete : (r : Regex) (w : <span class="t">List</span> <span class="t">ℕ</span>) → Matches r w → run r w ≡ true
+<span class="k">unfolding</span> run
+run-complete r w m = mcomplete w r m
+
+<span class="k">pub</span> solution : <span class="t">Contract</span>
+solution = <span class="k">record</span> { matches = run; sound = run-sound; complete = run-complete }</pre></details><div class="foot">Checked by AnTT, the proof checker of <a href="https://github.com/anthropics/rattle">Rattle</a>
+(research preview, not security audited). proofloop trusts AnTT's kernel and its own gate; read
+<a href="https://github.com/vpetreski/proofloop#what-you-trust">what you trust</a>. Code: <a href="https://github.com/vpetreski/proofloop">https://github.com/vpetreski/proofloop</a>.</div></div></body></html>

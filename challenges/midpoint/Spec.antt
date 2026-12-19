@@ -1,0 +1,8 @@
+-- The midpoint rewrite that fixes the classic binary-search overflow:
+-- lo + (hi - lo) / 2 instead of (lo + hi) / 2. Is it always the same number?
+-- Here numbers are naturals, and subtraction stops at zero.
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌/◌
+from std.Path use ◌≡◌
+
+abbrev pub Claim : Type 0
+Claim = (lo hi : ℕ) → lo + (hi - lo) / 2 ≡ (lo + hi) / 2

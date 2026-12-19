@@ -1,0 +1,9 @@
+from challenge.Spec use Claim
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌/◌
+from std.Path use ◌≡◌
+
+pub refutation : Claim → ⊥
+refutation c = clash (c 2 0)
+  where
+    clash : 2 + (0 - 2) / 2 ≡ (2 + 0) / 2 → ⊥
+    clash h = omega

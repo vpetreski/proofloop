@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>The midpoint that fixed binary search · proofloop</title>
+<meta name="description" content="A claim, not a contract: it may be true or false. Prove it, or prove its negation. Either answer is checked by the kernel, so a counterexample has to be a real one.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080a;--panel:#0e1014;--line:#1d2129;--ink:#e8eaed;--dim:#8a909c;--ok:#3cff9e;--bad:#ff4d5e;
+--warn:#ffb547;--acc:#7c5cff;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+--sans:"Space Grotesk",ui-sans-serif,system-ui,sans-serif}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;color:var(--ink);font:16px/1.55 var(--sans)}
+a{color:var(--ink);text-decoration-color:var(--acc);text-underline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 24px 80px}
+.top{display:flex;justify-content:space-between;align-items:center;font:13px var(--mono);color:var(--dim);
+border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:48px}
+.top b{color:var(--ink);letter-spacing:.08em}
+h1{font-size:clamp(40px,7vw,88px);line-height:.95;letter-spacing:-.03em;margin:0 0 20px;font-weight:700}
+h1 em{font-style:normal;color:var(--ok)}
+h2{font:600 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:56px 0 16px}
+.lede{font-size:20px;color:#c5c9d1;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:40px}
+.card{display:block;background:var(--panel);border:1px solid var(--line);padding:20px;text-decoration:none;
+transition:border-color .15s}.card:hover{border-color:var(--acc)}
+.card h3{margin:10px 0 8px;font-size:19px;line-height:1.2}.card p{margin:0;color:var(--dim);font:13px var(--mono)}
+.stamp{display:inline-block;font:700 12px var(--mono);letter-spacing:.16em;padding:4px 8px;border:2px solid}
+.proved{color:var(--ok);border-color:var(--ok)}.refuted{color:var(--warn);border-color:var(--warn)}
+.open{color:var(--dim);border-color:var(--line)}
+.big{font:800 clamp(56px,11vw,140px)/.9 var(--mono);letter-spacing:-.04em;margin:8px 0 24px}
+.big.proved{color:var(--ok);border:0}.big.refuted{color:var(--warn);border:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border:1px solid var(--line)}
+.facts div{padding:16px 18px;border-right:1px solid var(--line)}.facts div:last-child{border-right:0}
+.facts span{display:block;font:12px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
+.facts b{font:600 24px var(--mono)}
+pre{background:var(--panel);border:1px solid var(--line);padding:18px 20px;overflow:auto;font:13.5px/1.6 var(--mono);
+margin:0}pre .c{color:#6b7280}pre .k{color:#c4b5fd}pre .t{color:#7dd3fc}
+.rounds{display:flex;flex-direction:column;gap:6px}
+.r{display:grid;grid-template-columns:70px 160px 1fr;gap:14px;align-items:center;background:var(--panel);
+border-left:4px solid var(--bad);padding:10px 14px;font:13px var(--mono)}
+.r.holes{border-left-color:var(--warn)}.r.ok{border-left-color:var(--ok)}.r .msg{color:var(--dim);overflow:hidden;
+text-overflow:ellipsis;white-space:nowrap}
+.gate{list-style:none;padding:0;margin:0;font:14px var(--mono)}.gate li{padding:8px 0;border-bottom:1px solid var(--line)}
+.gate li:before{content:"✓  ";color:var(--ok);font-weight:700}
+.hash{font:12px var(--mono);color:var(--dim);word-break:break-all}
+details summary{cursor:pointer;font:13px var(--mono);color:var(--dim);margin-bottom:12px}
+.foot{margin-top:72px;border-top:1px solid var(--line);padding-top:18px;font:13px var(--mono);color:var(--dim)}
+.loop{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);margin-top:36px}
+.loop div{padding:22px;border-right:1px solid var(--line)}.loop div:last-child{border-right:0}
+.loop b{display:block;font:700 13px var(--mono);letter-spacing:.12em;margin-bottom:8px}
+table.bench{width:100%;border-collapse:collapse;font:14px var(--mono)}.bench th,.bench td{padding:10px 12px;
+border-bottom:1px solid var(--line);text-align:left}.bench th{color:var(--dim);font-weight:600;font-size:12px;
+letter-spacing:.1em;text-transform:uppercase}.okc{color:var(--ok)}.badc{color:var(--bad)}.dim{color:var(--dim)}
+@media(max-width:700px){.r{grid-template-columns:50px 1fr}.r .msg{grid-column:1/-1}.loop{grid-template-columns:1fr}
+.loop div{border-right:0;border-bottom:1px solid var(--line)}}
+</style></head><body><div class="wrap">
+<div class="top"><a href="index.html" style="text-decoration:none"><b>PROOFLOOP</b></a><span>the model proposes · the kernel disposes</span><a href="https://github.com/vpetreski/proofloop">github</a></div>
+<span class="stamp refuted">REFUTED</span><h1>The midpoint that fixed binary search</h1><p class='lede'>A claim, not a contract: it may be true or false. Prove it, or prove its negation. Either answer is checked by the kernel, so a counterexample has to be a real one.</p><div class="big refuted">REFUTED</div><div class="facts"><div><span>rounds</span><b>1</b></div><div><span>wall time</span><b>0.4 min</b></div><div><span>tokens in / out</span><b>145k / 1,728</b></div><div><span>kernel</span><b>accepted</b></div></div><h2>The spec · the only file a person reads</h2><pre><span class="c">-- The midpoint rewrite that fixes the classic binary-search overflow:</span>
+<span class="c">-- lo + (hi - lo) / 2 instead of (lo + hi) / 2. Is it always the same number?</span>
+<span class="c">-- Here numbers are naturals, and subtraction stops at zero.</span>
+<span class="k">from</span> Prim.Native.Nat <span class="k">use</span> <span class="t">ℕ</span>, ◌+◌, ◌-◌, ◌/◌
+<span class="k">from</span> std.Path <span class="k">use</span> ◌≡◌
+
+<span class="k">abbrev</span> <span class="k">pub</span> <span class="t">Claim</span> : <span class="k">Type</span> 0
+<span class="t">Claim</span> = (lo hi : <span class="t">ℕ</span>) → lo + (hi - lo) / 2 ≡ (lo + hi) / 2</pre><h2>The loop · every round the kernel judged</h2><div class='rounds'><div class='r ok'><b>#01</b><span>accepted</span><span class='msg'>accepted, then sealed and judged by the gate</span></div></div><h2>The gate · what had to hold</h2><ul class='gate'><li>no axioms, postulates or pragmas in Solution.antt</li><li>antt check src (no holes, no cache) exits 0</li><li>antt report verdict is &quot;accepted&quot;</li><li>no axioms reached</li><li>spec, harness and project file unchanged</li></ul><h2>The receipt</h2><p class='hash'>spec_sha256: c6806760283227ff8ec0c3a32126db9de84bd678a8a0d21fe99bc52516735e4b</p><p class='hash'>statement_sha256: 25708872e64e0cd5bfe5942fd8c930fc3fea1ec94717a972c2014a95128224e3</p><p class='hash'>solution_sha256: ba4adfd6a4b8c7c770a41a719fefff6927e817889e16795630b29c1fc989461d</p><p class='hash'>rattle_commit: 3237c1496bb7566637d2bacf51c67d8c984d4e56</p><p class='hash'>kernel_build: src-106e3ba63ce527d80e8984d9d6841d9962bb0dfc6dcfa0a0c08d77ffe1d913bf.unidentified-58259-1797640501299863000</p><p class='hash'>model: claude-opus-5-5 · effort high · checked 2026-12-19T00:35:01+00:00</p><h2>The proof · 9 lines you do not have to read</h2><details><summary>show the code and the proof Claude wrote</summary><pre><span class="k">from</span> challenge.Spec <span class="k">use</span> <span class="t">Claim</span>
+<span class="k">from</span> Prim.Native.Nat <span class="k">use</span> <span class="t">ℕ</span>, ◌+◌, ◌-◌, ◌/◌
+<span class="k">from</span> std.Path <span class="k">use</span> ◌≡◌
+
+<span class="k">pub</span> refutation : <span class="t">Claim</span> → ⊥
+refutation c = clash (c 2 0)
+  <span class="k">where</span>
+    clash : 2 + (0 - 2) / 2 ≡ (2 + 0) / 2 → ⊥
+    clash h = omega</pre></details><div class="foot">Checked by AnTT, the proof checker of <a href="https://github.com/anthropics/rattle">Rattle</a>
+(research preview, not security audited). proofloop trusts AnTT's kernel and its own gate; read
+<a href="https://github.com/vpetreski/proofloop#what-you-trust">what you trust</a>. Code: <a href="https://github.com/vpetreski/proofloop">https://github.com/vpetreski/proofloop</a>.</div></div></body></html>

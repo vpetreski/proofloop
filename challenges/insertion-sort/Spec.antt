@@ -1,0 +1,22 @@
+-- Sorting, specified the way a reviewer can read it in ten seconds.
+from Prim.Native.Nat use suc, ℕ, ◌≤◌
+from native.Bool use eqb
+from std.Bool use cond
+from std.List use List, [], ◌∷◌
+from std.Path use ◌≡◌
+
+-- Ascending: every element is at most the next one.
+abbrev pub Sorted : List ℕ → Type 0
+Sorted [] = Unit
+Sorted (x ∷ []) = Unit
+Sorted (x ∷ y ∷ rest) = (x ≤ y) × Sorted (y ∷ rest)
+
+-- How many times n occurs. Same counts for every n: same elements, nothing lost or invented.
+abbrev pub count : ℕ → List ℕ → ℕ
+count n [] = 0
+count n (x ∷ rest) = cond (eqb n x) (suc (count n rest)) (count n rest)
+
+pub record Contract : Type 0 where
+  pub sort : List ℕ → List ℕ
+  pub sorted : (xs : List ℕ) → Sorted (sort xs)
+  pub same : (xs : List ℕ) (n : ℕ) → count n (sort xs) ≡ count n xs

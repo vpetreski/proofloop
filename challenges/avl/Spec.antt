@@ -1,0 +1,46 @@
+-- An AVL tree: a binary search tree that rebalances itself on every insert.
+-- Each node caches its height, as real implementations do; the invariant says the cache is right.
+from Prim.Native.Nat use suc, ℕ, ◌<◌, ◌≤◌, max
+from native.Bool use eqb
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use ◌≡◌
+
+pub data Tree : Type 0 where
+  leaf : Tree
+  node : ℕ → Tree → ℕ → Tree → Tree     -- node height left key right
+
+abbrev pub height : Tree → ℕ
+height leaf = 0
+height (node h l k r) = h
+
+-- Valid AVL shape: every cached height is right, and at every node the two
+-- subtrees' heights differ by at most one.
+abbrev pub Balanced : Tree → Type 0
+Balanced leaf = Unit
+Balanced (node h l k r) =
+  (h ≡ suc (max (height l) (height r)))
+  × (height l ≤ suc (height r)) × (height r ≤ suc (height l))
+  × Balanced l × Balanced r
+
+-- The keys, read left to right.
+abbrev pub keys : Tree → List ℕ
+keys leaf = []
+keys (node h l k r) = keys l ++ (k ∷ keys r)
+
+-- A search tree without duplicates reads strictly ascending.
+abbrev pub Ascending : List ℕ → Type 0
+Ascending [] = Unit
+Ascending (x ∷ []) = Unit
+Ascending (x ∷ y ∷ rest) = (x < y) × Ascending (y ∷ rest)
+
+abbrev pub member : ℕ → List ℕ → Bool
+member x [] = false
+member x (y ∷ rest) = cond (eqb x y) true (member x rest)
+
+pub record Contract : Type 0 where
+  pub insert : ℕ → Tree → Tree
+  pub ordered : (k : ℕ) (t : Tree) → Ascending (keys t) → Ascending (keys (insert k t))
+  pub balanced : (k : ℕ) (t : Tree) → Balanced t → Balanced (insert k t)
+  pub members : (k x : ℕ) (t : Tree) →
+    member x (keys (insert k t)) ≡ cond (eqb x k) true (member x (keys t))

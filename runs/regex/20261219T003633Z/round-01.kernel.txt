@@ -1,0 +1,9 @@
+src/Solution.antt:79:11: note: `◌++◌` is an `abbrev` with no `unfolding` line of its own, so it unfolds everywhere already: on this `unfolding` line the name does nothing and can go (in `split-nil`)
+src/Solution.antt:86:11: note: `◌++◌` is an `abbrev` with no `unfolding` line of its own, so it unfolds everywhere already: on this `unfolding` line the name does nothing and can go (in `split-cons`)
+src/Solution.antt:93:20: note: `◌++◌` is an `abbrev` with no `unfolding` line of its own, so it unfolds everywhere already: on this `unfolding` line the name does nothing and can go (in `nullable-sound`)
+src/Solution.antt:120:17: note: `◌++◌` is an `abbrev` with no `unfolding` line of its own, so it unfolds everywhere already: on this `unfolding` line the name does nothing and can go (in `deriv-sound`)
+src/Spec.antt: 3 declaration(s) admitted, 0 rejected, 0 with holes
+src/Solution.antt: 25 declaration(s) admitted, 0 rejected, 0 with holes
+src/Lib.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes
+antt-project.json: library `challenge`: 3 module(s), 29 declaration(s) admitted, 0 not, with 36 module(s) of its dependencies (36 elaborated); native code enabled (nat: "native-extensions" in the project file): it answered in the checks of 16 kernel item(s) of this library or of what it reaches
+antt-project.json: 1 library checked together: 3 module(s), 29 declaration(s) admitted, 0 not, in 0.40 s

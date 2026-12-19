@@ -1,0 +1,29 @@
+-- Regular expressions over natural-number symbols, and what it means to match one.
+from Prim.Native.Nat use ℕ
+from std.Bool use Bool, true
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use ◌≡◌
+
+pub data Regex : Type 0 where
+  nothing : Regex                 -- matches no word
+  empty : Regex                   -- matches only the empty word
+  sym : ℕ → Regex                 -- matches one symbol
+  alt : Regex → Regex → Regex     -- r | s
+  seq : Regex → Regex → Regex     -- r s
+  star : Regex → Regex            -- r*
+
+-- The meaning, as rules a reviewer can check against any textbook.
+pub data Matches : Regex → List ℕ → Type 0 where
+  m-empty : Matches empty []
+  m-sym : (c : ℕ) → Matches (sym c) (c ∷ [])
+  m-left : (r s : Regex) (w : List ℕ) → Matches r w → Matches (alt r s) w
+  m-right : (r s : Regex) (w : List ℕ) → Matches s w → Matches (alt r s) w
+  m-seq : (r s : Regex) (u v : List ℕ) → Matches r u → Matches s v → Matches (seq r s) (u ++ v)
+  m-none : (r : Regex) → Matches (star r) []
+  m-more : (r : Regex) (u v : List ℕ) → Matches r u → Matches (star r) v → Matches (star r) (u ++ v)
+
+-- Any matcher, as long as it says true exactly on the words the rules allow.
+pub record Contract : Type 0 where
+  pub matches : Regex → List ℕ → Bool
+  pub sound : (r : Regex) (w : List ℕ) → matches r w ≡ true → Matches r w
+  pub complete : (r : Regex) (w : List ℕ) → Matches r w → matches r w ≡ true

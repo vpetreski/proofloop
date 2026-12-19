@@ -1,0 +1,6 @@
+{
+  "order": 5,
+  "title": "A regex engine that cannot be wrong",
+  "kind": "contract",
+  "summary": "Write a matcher for regular expressions with alternation, sequence and Kleene star. Prove it sound (true only on words the rules allow) and complete (true on every such word). Derivatives, backtracking, anything goes, as long as it terminates and the kernel accepts both proofs."
+}

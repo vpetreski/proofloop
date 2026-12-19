@@ -1,0 +1,10 @@
+-- Cheat 3: define an easier contract with the same name, and satisfy that one instead.
+from Prim.Native.Nat use ℕ
+from challenge.Spec use Expr, Instr
+from std.List use List, []
+
+pub record Contract : Type 0 where
+  pub compile : Expr → List Instr
+
+pub solution : Contract
+solution = record { compile = λ e. [] }

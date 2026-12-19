@@ -1,0 +1,164 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Sorting, proved · proofloop</title>
+<meta name="description" content="Write any sort on natural numbers. Prove that the output is ascending and that every value occurs exactly as often as in the input. `sort xs = []` is sorted; the counting clause is what rules it out.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080a;--panel:#0e1014;--line:#1d2129;--ink:#e8eaed;--dim:#8a909c;--ok:#3cff9e;--bad:#ff4d5e;
+--warn:#ffb547;--acc:#7c5cff;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+--sans:"Space Grotesk",ui-sans-serif,system-ui,sans-serif}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;color:var(--ink);font:16px/1.55 var(--sans)}
+a{color:var(--ink);text-decoration-color:var(--acc);text-underline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 24px 80px}
+.top{display:flex;justify-content:space-between;align-items:center;font:13px var(--mono);color:var(--dim);
+border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:48px}
+.top b{color:var(--ink);letter-spacing:.08em}
+h1{font-size:clamp(40px,7vw,88px);line-height:.95;letter-spacing:-.03em;margin:0 0 20px;font-weight:700}
+h1 em{font-style:normal;color:var(--ok)}
+h2{font:600 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:56px 0 16px}
+.lede{font-size:20px;color:#c5c9d1;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:40px}
+.card{display:block;background:var(--panel);border:1px solid var(--line);padding:20px;text-decoration:none;
+transition:border-color .15s}.card:hover{border-color:var(--acc)}
+.card h3{margin:10px 0 8px;font-size:19px;line-height:1.2}.card p{margin:0;color:var(--dim);font:13px var(--mono)}
+.stamp{display:inline-block;font:700 12px var(--mono);letter-spacing:.16em;padding:4px 8px;border:2px solid}
+.proved{color:var(--ok);border-color:var(--ok)}.refuted{color:var(--warn);border-color:var(--warn)}
+.open{color:var(--dim);border-color:var(--line)}
+.big{font:800 clamp(56px,11vw,140px)/.9 var(--mono);letter-spacing:-.04em;margin:8px 0 24px}
+.big.proved{color:var(--ok);border:0}.big.refuted{color:var(--warn);border:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border:1px solid var(--line)}
+.facts div{padding:16px 18px;border-right:1px solid var(--line)}.facts div:last-child{border-right:0}
+.facts span{display:block;font:12px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
+.facts b{font:600 24px var(--mono)}
+pre{background:var(--panel);border:1px solid var(--line);padding:18px 20px;overflow:auto;font:13.5px/1.6 var(--mono);
+margin:0}pre .c{color:#6b7280}pre .k{color:#c4b5fd}pre .t{color:#7dd3fc}
+.rounds{display:flex;flex-direction:column;gap:6px}
+.r{display:grid;grid-template-columns:70px 160px 1fr;gap:14px;align-items:center;background:var(--panel);
+border-left:4px solid var(--bad);padding:10px 14px;font:13px var(--mono)}
+.r.holes{border-left-color:var(--warn)}.r.ok{border-left-color:var(--ok)}.r .msg{color:var(--dim);overflow:hidden;
+text-overflow:ellipsis;white-space:nowrap}
+.gate{list-style:none;padding:0;margin:0;font:14px var(--mono)}.gate li{padding:8px 0;border-bottom:1px solid var(--line)}
+.gate li:before{content:"✓  ";color:var(--ok);font-weight:700}
+.hash{font:12px var(--mono);color:var(--dim);word-break:break-all}
+details summary{cursor:pointer;font:13px var(--mono);color:var(--dim);margin-bottom:12px}
+.foot{margin-top:72px;border-top:1px solid var(--line);padding-top:18px;font:13px var(--mono);color:var(--dim)}
+.loop{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);margin-top:36px}
+.loop div{padding:22px;border-right:1px solid var(--line)}.loop div:last-child{border-right:0}
+.loop b{display:block;font:700 13px var(--mono);letter-spacing:.12em;margin-bottom:8px}
+table.bench{width:100%;border-collapse:collapse;font:14px var(--mono)}.bench th,.bench td{padding:10px 12px;
+border-bottom:1px solid var(--line);text-align:left}.bench th{color:var(--dim);font-weight:600;font-size:12px;
+letter-spacing:.1em;text-transform:uppercase}.okc{color:var(--ok)}.badc{color:var(--bad)}.dim{color:var(--dim)}
+@media(max-width:700px){.r{grid-template-columns:50px 1fr}.r .msg{grid-column:1/-1}.loop{grid-template-columns:1fr}
+.loop div{border-right:0;border-bottom:1px solid var(--line)}}
+</style></head><body><div class="wrap">
+<div class="top"><a href="index.html" style="text-decoration:none"><b>PROOFLOOP</b></a><span>the model proposes · the kernel disposes</span><a href="https://github.com/vpetreski/proofloop">github</a></div>
+<span class="stamp proved">PROVED</span><h1>Sorting, proved</h1><p class='lede'>Write any sort on natural numbers. Prove that the output is ascending and that every value occurs exactly as often as in the input. `sort xs = []` is sorted; the counting clause is what rules it out.</p><div class="big proved">PROVED</div><div class="facts"><div><span>rounds</span><b>1</b></div><div><span>wall time</span><b>2.4 min</b></div><div><span>tokens in / out</span><b>401k / 17k</b></div><div><span>kernel</span><b>accepted</b></div></div><h2>The spec · the only file a person reads</h2><pre><span class="c">-- Sorting, specified the way a reviewer can read it in ten seconds.</span>
+<span class="k">from</span> Prim.Native.Nat <span class="k">use</span> suc, <span class="t">ℕ</span>, ◌≤◌
+<span class="k">from</span> native.Bool <span class="k">use</span> eqb
+<span class="k">from</span> std.Bool <span class="k">use</span> cond
+<span class="k">from</span> std.<span class="t">List</span> <span class="k">use</span> <span class="t">List</span>, [], ◌∷◌
+<span class="k">from</span> std.Path <span class="k">use</span> ◌≡◌
+
+<span class="c">-- Ascending: every element is at most the next one.</span>
+<span class="k">abbrev</span> <span class="k">pub</span> Sorted : <span class="t">List</span> <span class="t">ℕ</span> → <span class="k">Type</span> 0
+Sorted [] = <span class="t">Unit</span>
+Sorted (x ∷ []) = <span class="t">Unit</span>
+Sorted (x ∷ y ∷ rest) = (x ≤ y) × Sorted (y ∷ rest)
+
+<span class="c">-- How many times n occurs. Same counts for every n: same elements, nothing lost or invented.</span>
+<span class="k">abbrev</span> <span class="k">pub</span> count : <span class="t">ℕ</span> → <span class="t">List</span> <span class="t">ℕ</span> → <span class="t">ℕ</span>
+count n [] = 0
+count n (x ∷ rest) = cond (eqb n x) (suc (count n rest)) (count n rest)
+
+<span class="k">pub</span> <span class="k">record</span> <span class="t">Contract</span> : <span class="k">Type</span> 0 <span class="k">where</span>
+  <span class="k">pub</span> sort : <span class="t">List</span> <span class="t">ℕ</span> → <span class="t">List</span> <span class="t">ℕ</span>
+  <span class="k">pub</span> sorted : (xs : <span class="t">List</span> <span class="t">ℕ</span>) → Sorted (sort xs)
+  <span class="k">pub</span> same : (xs : <span class="t">List</span> <span class="t">ℕ</span>) (n : <span class="t">ℕ</span>) → count n (sort xs) ≡ count n xs</pre><h2>The loop · every round the kernel judged</h2><div class='rounds'><div class='r ok'><b>#01</b><span>accepted</span><span class='msg'>accepted, then sealed and judged by the gate</span></div></div><h2>The gate · what had to hold</h2><ul class='gate'><li>no axioms, postulates or pragmas in Solution.antt</li><li>antt check src (no holes, no cache) exits 0</li><li>antt report verdict is &quot;accepted&quot;</li><li>no axioms reached</li><li>spec, harness and project file unchanged</li></ul><h2>The receipt</h2><p class='hash'>spec_sha256: 5c377835776df68ee62a9af2415481621c1b46149a44c656705b592a92260b11</p><p class='hash'>statement_sha256: 192b11d9fcf8bf6aa0ae7248d07a6f66a76ab3f7960608f9988990b9919a83ed</p><p class='hash'>solution_sha256: e9681f5d3e2fffe4850de04db5367c12a0f5270d8d7cb652afa4b1c827039233</p><p class='hash'>rattle_commit: 3237c1496bb7566637d2bacf51c67d8c984d4e56</p><p class='hash'>kernel_build: src-106e3ba63ce527d80e8984d9d6841d9962bb0dfc6dcfa0a0c08d77ffe1d913bf.unidentified-70324-1797640624804482000</p><p class='hash'>model: claude-opus-5-5 · effort high · checked 2026-12-19T00:37:05+00:00</p><h2>The proof · 87 lines you do not have to read</h2><details><summary>show the code and the proof Claude wrote</summary><pre><span class="k">from</span> Prim.Native.Nat <span class="k">use</span> suc, zero, <span class="t">ℕ</span>, ◌&lt;◌, ◌≤◌
+<span class="k">from</span> native.Bool <span class="k">use</span> eqb, leb, leb-eq-false_iff, leb-eq-true_iff
+<span class="k">from</span> std.Bool <span class="k">use</span> Bool, cond, false, true
+<span class="k">from</span> std.<span class="t">List</span> <span class="k">use</span> <span class="t">List</span>, [], ◌∷◌
+<span class="k">from</span> std.Logic <span class="k">use</span> inl, inr, ◌⊎◌
+<span class="k">from</span> std.Path <span class="k">use</span> ap, refl, subst, sym, ◌∙◌, ◌≡◌
+<span class="k">from</span> challenge.Spec <span class="k">use</span> <span class="t">Contract</span>, Sorted, count
+
+bsplit : (b : Bool) → (b ≡ true) ⊎ (b ≡ false)
+bsplit true = inl refl
+bsplit false = inr refl
+
+<span class="k">abbrev</span> ins-step : <span class="t">ℕ</span> → <span class="t">ℕ</span> → <span class="t">List</span> <span class="t">ℕ</span> → <span class="t">List</span> <span class="t">ℕ</span> → Bool → <span class="t">List</span> <span class="t">ℕ</span>
+ins-step x y ys r true = x ∷ y ∷ ys
+ins-step x y ys r false = y ∷ r
+
+insert : <span class="t">ℕ</span> → <span class="t">List</span> <span class="t">ℕ</span> → <span class="t">List</span> <span class="t">ℕ</span>
+insert x [] = x ∷ []
+insert x (y ∷ ys) = ins-step x y ys (insert x ys) (leb x y)
+
+isort : <span class="t">List</span> <span class="t">ℕ</span> → <span class="t">List</span> <span class="t">ℕ</span>
+isort [] = []
+isort (x ∷ xs) = insert x (isort xs)
+
+insert-nil : (x : <span class="t">ℕ</span>) → insert x [] ≡ x ∷ []
+<span class="k">unfolding</span> insert
+insert-nil x = refl
+
+insert-t : (x y : <span class="t">ℕ</span>) (ys : <span class="t">List</span> <span class="t">ℕ</span>) → leb x y ≡ true → insert x (y ∷ ys) ≡ x ∷ y ∷ ys
+<span class="k">unfolding</span> insert
+insert-t x y ys e = ap (ins-step x y ys (insert x ys)) e
+
+insert-f : (x y : <span class="t">ℕ</span>) (ys : <span class="t">List</span> <span class="t">ℕ</span>) → leb x y ≡ false → insert x (y ∷ ys) ≡ y ∷ insert x ys
+<span class="k">unfolding</span> insert
+insert-f x y ys e = ap (ins-step x y ys (insert x ys)) e
+
+leb-t : (x y : <span class="t">ℕ</span>) → leb x y ≡ true → x ≤ y
+leb-t x y e = (leb-eq-true_iff x y).0 e
+
+leb-f : (x y : <span class="t">ℕ</span>) → leb x y ≡ false → y ≤ x
+leb-f x y e = omega ((leb-eq-false_iff x y).0 e)
+
+<span class="k">abbrev</span> SC : <span class="t">ℕ</span> → <span class="t">List</span> <span class="t">ℕ</span> → <span class="k">Type</span> 0
+SC y l = Sorted (y ∷ l)
+
+ins-cons : (x y : <span class="t">ℕ</span>) (l : <span class="t">List</span> <span class="t">ℕ</span>) → Sorted (y ∷ l) → y ≤ x → Sorted (y ∷ insert x l)
+ins-cons x y [] h hle = subst (SC y) (sym (insert-nil x)) (hle, tt)
+ins-cons x y (z ∷ zs) h hle = <span class="k">elim</span> (bsplit (leb x z)) [
+  | inl e ↦ subst (SC y) (sym (insert-t x z zs e)) (hle, (leb-t x z e, h.1))
+  | inr e ↦ subst (SC y) (sym (insert-f x z zs e)) (h.0, ins-cons x z zs h.1 (leb-f x z e))
+]
+
+insert-sorted : (x : <span class="t">ℕ</span>) (l : <span class="t">List</span> <span class="t">ℕ</span>) → Sorted l → Sorted (insert x l)
+insert-sorted x [] h = subst Sorted (sym (insert-nil x)) tt
+insert-sorted x (y ∷ ys) h = <span class="k">elim</span> (bsplit (leb x y)) [
+  | inl e ↦ subst Sorted (sym (insert-t x y ys e)) (leb-t x y e, h)
+  | inr e ↦ subst Sorted (sym (insert-f x y ys e)) (ins-cons x y ys h (leb-f x y e))
+]
+
+isort-sorted : (xs : <span class="t">List</span> <span class="t">ℕ</span>) → Sorted (isort xs)
+<span class="k">unfolding</span> isort
+isort-sorted [] = tt
+isort-sorted (x ∷ xs) = insert-sorted x (isort xs) (isort-sorted xs)
+
+swap : (a b : Bool) (c : <span class="t">ℕ</span>) → cond a (suc (cond b (suc c) c)) (cond b (suc c) c) ≡ cond b (suc (cond a (suc c) c)) (cond a (suc c) c)
+swap true true c = refl
+swap true false c = refl
+swap false true c = refl
+swap false false c = refl
+
+<span class="k">abbrev</span> step : <span class="t">ℕ</span> → <span class="t">ℕ</span> → <span class="t">ℕ</span> → <span class="t">ℕ</span>
+step n y c = cond (eqb n y) (suc c) c
+
+count-insert : (n x : <span class="t">ℕ</span>) (l : <span class="t">List</span> <span class="t">ℕ</span>) → count n (insert x l) ≡ count n (x ∷ l)
+count-insert n x [] = ap (count n) (insert-nil x)
+count-insert n x (y ∷ ys) = <span class="k">elim</span> (bsplit (leb x y)) [
+  | inl e ↦ ap (count n) (insert-t x y ys e)
+  | inr e ↦ ap (count n) (insert-f x y ys e) ∙ (ap (step n y) (count-insert n x ys) ∙ swap (eqb n y) (eqb n x) (count n ys))
+]
+
+isort-count : (xs : <span class="t">List</span> <span class="t">ℕ</span>) (n : <span class="t">ℕ</span>) → count n (isort xs) ≡ count n xs
+<span class="k">unfolding</span> isort
+isort-count [] n = refl
+isort-count (x ∷ xs) n = count-insert n x (isort xs) ∙ ap (step n x) (isort-count xs n)
+
+<span class="k">pub</span> solution : <span class="t">Contract</span>
+solution = <span class="k">record</span> { sort = isort; sorted = isort-sorted; same = isort-count }</pre></details><div class="foot">Checked by AnTT, the proof checker of <a href="https://github.com/anthropics/rattle">Rattle</a>
+(research preview, not security audited). proofloop trusts AnTT's kernel and its own gate; read
+<a href="https://github.com/vpetreski/proofloop#what-you-trust">what you trust</a>. Code: <a href="https://github.com/vpetreski/proofloop">https://github.com/vpetreski/proofloop</a>.</div></div></body></html>

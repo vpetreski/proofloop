@@ -1,0 +1,6 @@
+{
+  "order": 2,
+  "title": "Run-length encoding, lossless and canonical",
+  "kind": "contract",
+  "summary": "Write `encode`. Prove that decoding its output gives back the input exactly, and that the output is canonical: no empty runs, no two neighbouring runs with the same value. The second clause is what makes it compression and not a relabelling."
+}

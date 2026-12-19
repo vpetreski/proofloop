@@ -1,0 +1,9 @@
+proofloop
+Copyright 2026 Vanja Petreski
+
+Licensed under the Apache License, Version 2.0 (LICENSE).
+
+proofloop runs AnTT, the proof checker of Rattle (https://github.com/anthropics/rattle,
+Copyright 2026 Anthropic PBC, Apache License 2.0). It is not bundled here: CI fetches it at a
+pinned commit, and at run time proofloop gives the model rattle's skills/antt/SKILL.md.
+proofloop is an independent project, not affiliated with or endorsed by Anthropic.

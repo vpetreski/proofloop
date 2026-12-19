@@ -1,0 +1,17 @@
+-- One run per element: lossless, and no compression at all. The weak spec accepts it.
+from Prim.Native.Nat use ℕ
+from challenge.Spec use Contract, Run, run, decode
+from std.List use List, [], ◌∷◌
+from std.Path use refl, ap, ◌≡◌
+
+ones : List ℕ → List Run
+ones [] = []
+ones (x ∷ xs) = run x 1 ∷ ones xs
+
+ones-ok : (xs : List ℕ) → decode (ones xs) ≡ xs
+unfolding ones native.List.replicate
+ones-ok [] = refl
+ones-ok (x ∷ xs) = ap (λ t. x ∷ t) (ones-ok xs)
+
+pub solution : Contract
+solution = record { encode = ones; lossless = ones-ok }

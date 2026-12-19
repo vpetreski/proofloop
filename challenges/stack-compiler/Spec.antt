@@ -1,0 +1,45 @@
+-- A tiny compiler: arithmetic with variables, down to a stack machine.
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌
+from std.List use List, [], ◌∷◌
+from std.Path use ◌≡◌
+
+-- The source language. `var i` reads slot i of the environment at run time.
+pub data Expr : Type 0 where
+  num : ℕ → Expr
+  var : ℕ → Expr
+  add : Expr → Expr → Expr
+  mul : Expr → Expr → Expr
+
+-- What a program means: an interpreter.
+abbrev pub eval : (ℕ → ℕ) → Expr → ℕ
+eval env (num n) = n
+eval env (var i) = env i
+eval env (add a b) = eval env a + eval env b
+eval env (mul a b) = eval env a * eval env b
+
+-- The target: a stack machine.
+pub data Instr : Type 0 where
+  push : ℕ → Instr
+  load : ℕ → Instr
+  iadd : Instr
+  imul : Instr
+
+abbrev pub step : (ℕ → ℕ) → Instr → List ℕ → List ℕ
+step env (push n) s = n ∷ s
+step env (load i) s = env i ∷ s
+step env iadd [] = []
+step env iadd (b ∷ []) = b ∷ []
+step env iadd (b ∷ a ∷ s) = (a + b) ∷ s
+step env imul [] = []
+step env imul (b ∷ []) = b ∷ []
+step env imul (b ∷ a ∷ s) = (a * b) ∷ s
+
+abbrev pub exec : (ℕ → ℕ) → List Instr → List ℕ → List ℕ
+exec env [] s = s
+exec env (i ∷ is) s = exec env is (step env i s)
+
+-- The contract: any compiler, as long as running its output on any stack
+-- leaves exactly the interpreter's answer on top, for every environment.
+pub record Contract : Type 0 where
+  pub compile : Expr → List Instr
+  pub correct : (env : ℕ → ℕ) (e : Expr) (s : List ℕ) → exec env (compile e) s ≡ eval env e ∷ s

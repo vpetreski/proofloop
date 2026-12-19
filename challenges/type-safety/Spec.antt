@@ -1,0 +1,62 @@
+-- A small language with numbers and booleans, its typing rules and its interpreter.
+from Prim.Native.Nat use ℕ, ◌+◌
+from native.Bool use eqb
+from std.Bool use Bool
+from std.Option use Option, none, some
+from std.Path use ◌≡◌
+
+pub data Ty : Type 0 where
+  nat : Ty
+  bool : Ty
+
+pub data Expr : Type 0 where
+  lit : ℕ → Expr
+  truth : Bool → Expr
+  plus : Expr → Expr → Expr
+  equal : Expr → Expr → Expr          -- compares two numbers
+  ite : Expr → Expr → Expr → Expr      -- if c then a else b
+
+pub data Val : Type 0 where
+  vnat : ℕ → Val
+  vbool : Bool → Val
+
+-- The typing rules: what a reviewer reads.
+pub data Typed : Expr → Ty → Type 0 where
+  t-lit : (n : ℕ) → Typed (lit n) nat
+  t-truth : (b : Bool) → Typed (truth b) bool
+  t-plus : (a b : Expr) → Typed a nat → Typed b nat → Typed (plus a b) nat
+  t-equal : (a b : Expr) → Typed a nat → Typed b nat → Typed (equal a b) bool
+  t-ite : (c a b : Expr) (t : Ty) → Typed c bool → Typed a t → Typed b t → Typed (ite c a b) t
+
+pub data HasType : Val → Ty → Type 0 where
+  h-nat : (n : ℕ) → HasType (vnat n) nat
+  h-bool : (b : Bool) → HasType (vbool b) bool
+
+-- The interpreter: it can go wrong (none) on an ill-typed program, like 1 + true.
+abbrev pub add-vals : Option Val → Option Val → Option Val
+add-vals (some (vnat x)) (some (vnat y)) = some (vnat (x + y))
+add-vals _ _ = none
+
+abbrev pub eq-vals : Option Val → Option Val → Option Val
+eq-vals (some (vnat x)) (some (vnat y)) = some (vbool (eqb x y))
+eq-vals _ _ = none
+
+abbrev pub pick : Option Val → Option Val → Option Val → Option Val
+pick (some (vbool Bool.true)) a b = a
+pick (some (vbool Bool.false)) a b = b
+pick _ a b = none
+
+abbrev pub eval : Expr → Option Val
+eval (lit n) = some (vnat n)
+eval (truth b) = some (vbool b)
+eval (plus a b) = add-vals (eval a) (eval b)
+eval (equal a b) = eq-vals (eval a) (eval b)
+eval (ite c a b) = pick (eval c) (eval a) (eval b)
+
+-- A type checker that decides the rules exactly, and the theorem that makes it worth having:
+-- a program it accepts never goes wrong, and yields a value of the type it predicted.
+pub record Contract : Type 0 where
+  pub check : Expr → Option Ty
+  pub sound : (e : Expr) (t : Ty) → check e ≡ some t → Typed e t
+  pub complete : (e : Expr) (t : Ty) → Typed e t → check e ≡ some t
+  pub safe : (e : Expr) (t : Ty) → Typed e t → (v : Val) × (eval e ≡ some v) × HasType v t

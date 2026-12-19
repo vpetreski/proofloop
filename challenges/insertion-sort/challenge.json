@@ -1,0 +1,6 @@
+{
+  "order": 3,
+  "title": "Sorting, proved",
+  "kind": "contract",
+  "summary": "Write any sort on natural numbers. Prove that the output is ascending and that every value occurs exactly as often as in the input. `sort xs = []` is sorted; the counting clause is what rules it out."
+}

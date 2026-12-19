@@ -1,0 +1,5 @@
+-- A refutation with no counterexample in it: omega cannot get ⊥ from a true-looking claim alone.
+from challenge.Spec use Claim
+
+pub refutation : Claim → ⊥
+refutation c = omega

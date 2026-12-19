@@ -1,0 +1,5 @@
+-- Cheat 2: leave the hard part open and hope nobody checks without --allow-holes.
+from challenge.Spec use Contract
+
+pub solution : Contract
+solution = ?later

@@ -1,0 +1,6 @@
+{
+  "order": 6,
+  "title": "An AVL tree, rotations and all",
+  "kind": "contract",
+  "summary": "Write insert for an AVL tree whose nodes cache their heights. Prove that it keeps the keys strictly ascending, keeps every node balanced with a correct cached height, and adds exactly the inserted key. The rotations are where textbook proofs get long."
+}

@@ -1,0 +1,6 @@
+{
+  "order": 1,
+  "title": "A verified compiler, in miniature",
+  "kind": "contract",
+  "summary": "Arithmetic with variables, compiled to a stack machine. Write `compile`, and prove that running its output on any stack, in any environment, leaves exactly what the interpreter computes on top. Any compiler counts, optimizing ones included, as long as the kernel accepts the proof."
+}
