@@ -1,0 +1,103 @@
+{
+  "challenge": "regex",
+  "title": "A regex engine that cannot be wrong",
+  "kind": "contract",
+  "outcome": "proved",
+  "checked_at": "2026-12-19T00:55:54+00:00",
+  "model": "claude-haiku-5-5",
+  "effort": "high",
+  "rounds": [
+    {
+      "round": 1,
+      "kernel_exit": 1,
+      "admitted": 20,
+      "rejected": 5,
+      "holes": 0,
+      "errors": [
+        "Scope",
+        "Scope",
+        "Scope",
+        "Scope",
+        "Scope"
+      ],
+      "model_seconds": 479.64213608321734,
+      "kernel_seconds": 0.42555949999950826,
+      "tokens_in": 1052577,
+      "tokens_out": 116862,
+      "cost_usd": 0.24592590999999997,
+      "note": "",
+      "status": "rejected (5)"
+    },
+    {
+      "round": 2,
+      "kernel_exit": 1,
+      "admitted": 16,
+      "rejected": 9,
+      "holes": 0,
+      "errors": [
+        "Scope",
+        "DependsOnUnadmitted",
+        "DependsOnUnadmitted"
+      ],
+      "model_seconds": 79.95642425003462,
+      "kernel_seconds": 0.4297450839076191,
+      "tokens_in": 477876,
+      "tokens_out": 17527,
+      "cost_usd": 0.02343506,
+      "note": "",
+      "status": "rejected (9)"
+    },
+    {
+      "round": 3,
+      "kernel_exit": 0,
+      "admitted": 27,
+      "rejected": 0,
+      "holes": 0,
+      "errors": [],
+      "model_seconds": 91.48357808403671,
+      "kernel_seconds": 0.40835904190316796,
+      "tokens_in": 411375,
+      "tokens_out": 23148,
+      "cost_usd": 0.021869480000000004,
+      "note": "",
+      "status": "accepted"
+    }
+  ],
+  "round_count": 3,
+  "wall_seconds": 653.6,
+  "tokens_in": 1941828,
+  "tokens_out": 157537,
+  "gate": [
+    {
+      "name": "no axioms, postulates or pragmas in Solution.antt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "antt check src (no holes, no cache) exits 0",
+      "ok": true,
+      "detail": "exit 0"
+    },
+    {
+      "name": "antt report verdict is \"accepted\"",
+      "ok": true,
+      "detail": "accepted"
+    },
+    {
+      "name": "no axioms reached",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "spec, harness and project file unchanged",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "kernel_verdict": "accepted",
+  "kernel_build": "src-106e3ba63ce527d80e8984d9d6841d9962bb0dfc6dcfa0a0c08d77ffe1d913bf.unidentified-91169-1797641753445374000",
+  "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "spec_sha256": "58e9931f4be2d84fdb81660b766ab8d774cd39729664cc15a41f827136f741f0",
+  "solution_sha256": "cddd0344d35fd79e2aaadaf751f0d7d15fac8a5fd7a3622d8bab70f99703fe95",
+  "statement_sha256": "f166678b9112f669e60ca9e2b31566b117c91725ffc275d8c45d19f2b6fdf804"
+}

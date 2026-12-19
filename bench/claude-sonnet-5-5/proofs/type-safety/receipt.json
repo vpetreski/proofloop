@@ -1,0 +1,63 @@
+{
+  "challenge": "type-safety",
+  "title": "Well-typed programs can't go wrong",
+  "kind": "contract",
+  "outcome": "proved",
+  "checked_at": "2026-12-19T00:51:28+00:00",
+  "model": "claude-sonnet-5-5",
+  "effort": "high",
+  "rounds": [
+    {
+      "round": 1,
+      "kernel_exit": 0,
+      "admitted": 26,
+      "rejected": 0,
+      "holes": 0,
+      "errors": [],
+      "model_seconds": 129.45551058417186,
+      "kernel_seconds": 0.15989608317613602,
+      "tokens_in": 231670,
+      "tokens_out": 19476,
+      "cost_usd": 0.30634700000000004,
+      "note": "",
+      "status": "accepted"
+    }
+  ],
+  "round_count": 1,
+  "wall_seconds": 130.1,
+  "tokens_in": 231670,
+  "tokens_out": 19476,
+  "gate": [
+    {
+      "name": "no axioms, postulates or pragmas in Solution.antt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "antt check src (no holes, no cache) exits 0",
+      "ok": true,
+      "detail": "exit 0"
+    },
+    {
+      "name": "antt report verdict is \"accepted\"",
+      "ok": true,
+      "detail": "accepted"
+    },
+    {
+      "name": "no axioms reached",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "spec, harness and project file unchanged",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "kernel_verdict": "accepted",
+  "kernel_build": "src-106e3ba63ce527d80e8984d9d6841d9962bb0dfc6dcfa0a0c08d77ffe1d913bf.unidentified-62438-1797641488562833000",
+  "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "spec_sha256": "8381950b9a6348e1813246e13f94f4c91df35266e2fdf9895b186cfdcde5c68b",
+  "solution_sha256": "241803e3d52b2422ef9311ba51b1baa38d5164484200bc3c71353f7d02c38688",
+  "statement_sha256": "809c0b8c53e94fbb014bad349a0e8494b5ac13029f32f7982152e142d7a07a62"
+}

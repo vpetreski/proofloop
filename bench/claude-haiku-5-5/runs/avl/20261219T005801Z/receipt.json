@@ -1,0 +1,238 @@
+{
+  "challenge": "avl",
+  "title": "An AVL tree, rotations and all",
+  "kind": "contract",
+  "outcome": "proved",
+  "checked_at": "2026-12-19T01:37:57+00:00",
+  "model": "claude-haiku-5-5",
+  "effort": "high",
+  "rounds": [
+    {
+      "round": 1,
+      "kernel_exit": -1,
+      "admitted": 0,
+      "rejected": 0,
+      "holes": 0,
+      "errors": [],
+      "model_seconds": 62.46601254190318,
+      "kernel_seconds": 0.0,
+      "tokens_in": null,
+      "tokens_out": null,
+      "cost_usd": null,
+      "note": "no antt block",
+      "status": "no antt block"
+    },
+    {
+      "round": 2,
+      "kernel_exit": 0,
+      "admitted": 0,
+      "rejected": 0,
+      "holes": 1,
+      "errors": [],
+      "model_seconds": 10.983943375060335,
+      "kernel_seconds": 0.4024912500753999,
+      "tokens_in": 47647,
+      "tokens_out": 1601,
+      "cost_usd": 0.00170519,
+      "note": "",
+      "status": "1 hole(s) left"
+    },
+    {
+      "round": 3,
+      "kernel_exit": 1,
+      "admitted": 8,
+      "rejected": 2,
+      "holes": 3,
+      "errors": [
+        "Scope",
+        "Scope"
+      ],
+      "model_seconds": 372.83186941593885,
+      "kernel_seconds": 0.4139430830255151,
+      "tokens_in": 230029,
+      "tokens_out": 82457,
+      "cost_usd": 0.05361808,
+      "note": "",
+      "status": "rejected (2)"
+    },
+    {
+      "round": 4,
+      "kernel_exit": 0,
+      "admitted": 10,
+      "rejected": 0,
+      "holes": 3,
+      "errors": [],
+      "model_seconds": 15.168737833155319,
+      "kernel_seconds": 0.5096385830547661,
+      "tokens_in": 13752,
+      "tokens_out": 3123,
+      "cost_usd": 0.00233855,
+      "note": "",
+      "status": "3 hole(s) left"
+    },
+    {
+      "round": 5,
+      "kernel_exit": 1,
+      "admitted": 12,
+      "rejected": 2,
+      "holes": 4,
+      "errors": [
+        "Scope",
+        "TypeMismatch"
+      ],
+      "model_seconds": 186.49341224995442,
+      "kernel_seconds": 1.1279176250100136,
+      "tokens_in": 166304,
+      "tokens_out": 42781,
+      "cost_usd": 0.03153128,
+      "note": "",
+      "status": "rejected (2)"
+    },
+    {
+      "round": 6,
+      "kernel_exit": 1,
+      "admitted": 13,
+      "rejected": 1,
+      "holes": 4,
+      "errors": [
+        "TypeMismatch"
+      ],
+      "model_seconds": 86.98343966598623,
+      "kernel_seconds": 0.5300418329425156,
+      "tokens_in": 97852,
+      "tokens_out": 20057,
+      "cost_usd": 0.01523998,
+      "note": "",
+      "status": "rejected (1)"
+    },
+    {
+      "round": 7,
+      "kernel_exit": 0,
+      "admitted": 14,
+      "rejected": 0,
+      "holes": 4,
+      "errors": [],
+      "model_seconds": 87.36874641687609,
+      "kernel_seconds": 0.5126802080776542,
+      "tokens_in": 136545,
+      "tokens_out": 20014,
+      "cost_usd": 0.01639941,
+      "note": "",
+      "status": "4 hole(s) left"
+    },
+    {
+      "round": 8,
+      "kernel_exit": 0,
+      "admitted": 45,
+      "rejected": 0,
+      "holes": 2,
+      "errors": [],
+      "model_seconds": 663.4697745409794,
+      "kernel_seconds": 0.5035619998816401,
+      "tokens_in": 280560,
+      "tokens_out": 171151,
+      "cost_usd": 0.32263938000000003,
+      "note": "",
+      "status": "2 hole(s) left"
+    },
+    {
+      "round": 9,
+      "kernel_exit": 0,
+      "admitted": 57,
+      "rejected": 0,
+      "holes": 1,
+      "errors": [],
+      "model_seconds": 356.6105936248787,
+      "kernel_seconds": 0.42584062507376075,
+      "tokens_in": 568951,
+      "tokens_out": 90010,
+      "cost_usd": 0.06191822999999999,
+      "note": "",
+      "status": "1 hole(s) left"
+    },
+    {
+      "round": 10,
+      "kernel_exit": 0,
+      "admitted": 57,
+      "rejected": 0,
+      "holes": 1,
+      "errors": [],
+      "model_seconds": 53.748522834153846,
+      "kernel_seconds": 0.4380832079332322,
+      "tokens_in": 79523,
+      "tokens_out": 16875,
+      "cost_usd": 0.012388600000000001,
+      "note": "",
+      "status": "1 hole(s) left"
+    },
+    {
+      "round": 11,
+      "kernel_exit": 1,
+      "admitted": 84,
+      "rejected": 1,
+      "holes": 0,
+      "errors": [
+        "Scope"
+      ],
+      "model_seconds": 433.17496266704984,
+      "kernel_seconds": 0.4175009159371257,
+      "tokens_in": 777688,
+      "tokens_out": 113782,
+      "cost_usd": 0.08113029,
+      "note": "",
+      "status": "rejected (1)"
+    },
+    {
+      "round": 12,
+      "kernel_exit": 0,
+      "admitted": 85,
+      "rejected": 0,
+      "holes": 0,
+      "errors": [],
+      "model_seconds": 58.985110375098884,
+      "kernel_seconds": 0.43084654211997986,
+      "tokens_in": 31184,
+      "tokens_out": 19997,
+      "cost_usd": 0.014261950000000002,
+      "note": "",
+      "status": "accepted"
+    }
+  ],
+  "round_count": 12,
+  "wall_seconds": 2395.3,
+  "tokens_in": 2430035,
+  "tokens_out": 581848,
+  "gate": [
+    {
+      "name": "no axioms, postulates or pragmas in Solution.antt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "antt check src (no holes, no cache) exits 0",
+      "ok": true,
+      "detail": "exit 0"
+    },
+    {
+      "name": "antt report verdict is \"accepted\"",
+      "ok": true,
+      "detail": "accepted"
+    },
+    {
+      "name": "no axioms reached",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "spec, harness and project file unchanged",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "kernel_verdict": "accepted",
+  "kernel_build": "src-106e3ba63ce527d80e8984d9d6841d9962bb0dfc6dcfa0a0c08d77ffe1d913bf.unidentified-558-1797644276380205000",
+  "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "spec_sha256": "94f493bb1e884d48ff2cad2123e196e8702fa8a8df7665b17e08b83000a33051",
+  "solution_sha256": "852147327d417ba149d314bf8064c347ba4a4315e692035b7c12cf0cd538db33",
+  "statement_sha256": "44eea60a6dc08a64b71c7e52d1903ec28cc191b66a12c930b22bcf25ced969a8"
+}

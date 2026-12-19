@@ -52,6 +52,11 @@ def cmd_verify(args) -> int:
         bad += not ok
         word = tty("32", v.outcome.upper()) if ok else tty("31", "FAILED")
         print(f"{name:<14} {word:<20} kernel: {v.kernel_verdict:<10} {v.seconds:5.2f}s  spec {v.spec_sha256[:12]}")
+        if args.slow_kernel:
+            for c in v.checks:
+                if c.name.startswith("slow kernel"):
+                    tail = " | ".join(c.detail.splitlines()[-3:])
+                    print(f"               {'✓' if c.ok else '✗'} slow kernel: {tail[:300]}")
         if not ok:
             for c in v.checks:
                 if not c.ok:

@@ -1,0 +1,25 @@
+src/Solution.antt:22:87: Scope: `dbl-left` is not in scope: the file declares it further down, at line 24, and a declaration sees only what stands above it or in its `mutual` block (in `heavy-left`)
+src/Solution.antt:31:88: Scope: `dbl-right` is not in scope: the file declares it further down, at line 33, and a declaration sees only what stands above it or in its `mutual` block (in `heavy-right`)
+src/Solution.antt:48:20: goal ?facts in `ins-facts`
+    k : ℕ
+    t : Tree
+    bt : Balanced t
+  ⊢ Balanced (ins k t) × height t ≤ height (ins k t) × height (ins k t) ≤ suc (height t) × (height (ins k t) ≡ suc (height t) → Settled (ins k t))  (`Balanced (ins k t)` computes no further: `Balanced` matches on `ins k t`; `height t` computes no further: `height` matches on `t`)
+src/Solution.antt:51:21: goal ?ordered in `ins-ordered`
+    k : ℕ
+    t : Tree
+    o : Ascending (keys t)
+  ⊢ Ascending (keys (ins k t))  (`keys (ins k t)` computes no further: `keys` matches on `ins k t`)
+src/Solution.antt:54:21: goal ?members in `ins-members`
+    k : ℕ
+    x : ℕ
+    t : Tree
+  ⊢ member x (keys (ins k t)) ≡ cond (eqb x k) true (member x (keys t))  (unfolded: member x (keys (ins k t)) ≡ cond (is_eq (compare x k)) true (member x (keys t)))  (`keys (ins k t)` computes no further: `keys` matches on `ins k t`; `keys t` computes no further: `keys` matches on `t`)
+    (to paste this, add: from Prim.Native.Nat use compare; from native.Bool use is_eq)
+src/Solution.antt:38:1: note: 3 admitted declaration(s) rest on a refused definition, or on one that left something undetermined, and are not proved yet: bal (on heavy-left), ins (on heavy-left), solution (on heavy-left)
+src/Lib.antt:7:1: note: 1 admitted declaration(s) rest on a refused definition, or on one that left something undetermined, and are not proved yet: verdict (on challenge.Solution.heavy-left)
+src/Spec.antt: 7 declaration(s) admitted, 0 rejected, 0 with holes
+src/Solution.antt: 8 declaration(s) admitted, 2 rejected, 3 with holes (3 holes; admitted by their signatures: --allow-holes), 2 of the rejected usable by signature (--allow-holes)
+src/Lib.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes
+antt-project.json: library `challenge`: 3 module(s) (1 with errors), 16 declaration(s) admitted, 3 with holes admitted by their signatures (--allow-holes), 2 not, with 36 module(s) of its dependencies (36 elaborated); native code enabled (nat: "native-extensions" in the project file): it answered in the checks of 26 kernel item(s) of this library or of what it reaches
+antt-project.json: 1 library checked together: 3 module(s), 1 with errors, 16 declaration(s) admitted, 2 not, in 0.41 s

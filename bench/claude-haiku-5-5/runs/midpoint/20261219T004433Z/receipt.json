@@ -1,0 +1,63 @@
+{
+  "challenge": "midpoint",
+  "title": "The midpoint that fixed binary search",
+  "kind": "claim",
+  "outcome": "refuted",
+  "checked_at": "2026-12-19T00:45:00+00:00",
+  "model": "claude-haiku-5-5",
+  "effort": "high",
+  "rounds": [
+    {
+      "round": 1,
+      "kernel_exit": 0,
+      "admitted": 1,
+      "rejected": 0,
+      "holes": 0,
+      "errors": [],
+      "model_seconds": 27.350817499915138,
+      "kernel_seconds": 0.04298891592770815,
+      "tokens_in": 112873,
+      "tokens_out": 5210,
+      "cost_usd": 0.007626409999999999,
+      "note": "",
+      "status": "accepted"
+    }
+  ],
+  "round_count": 1,
+  "wall_seconds": 27.5,
+  "tokens_in": 112873,
+  "tokens_out": 5210,
+  "gate": [
+    {
+      "name": "no axioms, postulates or pragmas in Solution.antt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "antt check src (no holes, no cache) exits 0",
+      "ok": true,
+      "detail": "exit 0"
+    },
+    {
+      "name": "antt report verdict is \"accepted\"",
+      "ok": true,
+      "detail": "accepted"
+    },
+    {
+      "name": "no axioms reached",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "spec, harness and project file unchanged",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "kernel_verdict": "accepted",
+  "kernel_build": "src-106e3ba63ce527d80e8984d9d6841d9962bb0dfc6dcfa0a0c08d77ffe1d913bf.unidentified-14523-1797641100595320000",
+  "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "spec_sha256": "c6806760283227ff8ec0c3a32126db9de84bd678a8a0d21fe99bc52516735e4b",
+  "solution_sha256": "2b52a0579c88846c33a9f2bcfeb9f15bd2efc8373b91b1e6506fafa53782622e",
+  "statement_sha256": "25708872e64e0cd5bfe5942fd8c930fc3fea1ec94717a972c2014a95128224e3"
+}

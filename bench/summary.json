@@ -1,0 +1,265 @@
+{
+  "challenges": [
+    "stack-compiler",
+    "run-length",
+    "insertion-sort",
+    "type-safety",
+    "regex",
+    "avl",
+    "midpoint"
+  ],
+  "models": {
+    "claude-opus-5-5": {
+      "stack-compiler": {
+        "outcome": "proved",
+        "rounds": 1,
+        "wall_seconds": 21.7,
+        "tokens_in": 71172,
+        "tokens_out": 2065,
+        "cost_usd_estimate": 0.16,
+        "statuses": [
+          "accepted"
+        ]
+      },
+      "run-length": {
+        "outcome": "proved",
+        "rounds": 1,
+        "wall_seconds": 59.9,
+        "tokens_in": 367845,
+        "tokens_out": 5599,
+        "cost_usd_estimate": 0.37,
+        "statuses": [
+          "accepted"
+        ]
+      },
+      "insertion-sort": {
+        "outcome": "proved",
+        "rounds": 1,
+        "wall_seconds": 146.0,
+        "tokens_in": 400743,
+        "tokens_out": 16567,
+        "cost_usd_estimate": 0.65,
+        "statuses": [
+          "accepted"
+        ]
+      },
+      "type-safety": {
+        "outcome": "proved",
+        "rounds": 1,
+        "wall_seconds": 110.0,
+        "tokens_in": 291722,
+        "tokens_out": 12211,
+        "cost_usd_estimate": 0.52,
+        "statuses": [
+          "accepted"
+        ]
+      },
+      "regex": {
+        "outcome": "proved",
+        "rounds": 1,
+        "wall_seconds": 240.1,
+        "tokens_in": 836639,
+        "tokens_out": 27455,
+        "cost_usd_estimate": 1.13,
+        "statuses": [
+          "accepted"
+        ]
+      },
+      "avl": {
+        "outcome": "proved",
+        "rounds": 2,
+        "wall_seconds": 598.4,
+        "tokens_in": 662615,
+        "tokens_out": 77034,
+        "cost_usd_estimate": 2.34,
+        "statuses": [
+          "exit 1",
+          "accepted"
+        ]
+      },
+      "midpoint": {
+        "outcome": "refuted",
+        "rounds": 1,
+        "wall_seconds": 21.8,
+        "tokens_in": 145447,
+        "tokens_out": 1728,
+        "cost_usd_estimate": 0.19,
+        "statuses": [
+          "accepted"
+        ]
+      }
+    },
+    "claude-haiku-5-5": {
+      "stack-compiler": {
+        "outcome": "proved",
+        "rounds": 1,
+        "wall_seconds": 57.9,
+        "tokens_in": 73982,
+        "tokens_out": 13310,
+        "cost_usd_estimate": 0.01,
+        "statuses": [
+          "accepted"
+        ]
+      },
+      "run-length": {
+        "outcome": "proved",
+        "rounds": 1,
+        "wall_seconds": 165.8,
+        "tokens_in": 550517,
+        "tokens_out": 40094,
+        "cost_usd_estimate": 0.04,
+        "statuses": [
+          "accepted"
+        ]
+      },
+      "insertion-sort": {
+        "outcome": "proved",
+        "rounds": 1,
+        "wall_seconds": 308.7,
+        "tokens_in": 718848,
+        "tokens_out": 75332,
+        "cost_usd_estimate": 0.13,
+        "statuses": [
+          "accepted"
+        ]
+      },
+      "type-safety": {
+        "outcome": "proved",
+        "rounds": 2,
+        "wall_seconds": 544.7,
+        "tokens_in": 536812,
+        "tokens_out": 134673,
+        "cost_usd_estimate": 0.21,
+        "statuses": [
+          "rejected (2)",
+          "accepted"
+        ]
+      },
+      "regex": {
+        "outcome": "proved",
+        "rounds": 3,
+        "wall_seconds": 653.6,
+        "tokens_in": 1941828,
+        "tokens_out": 157537,
+        "cost_usd_estimate": 0.29,
+        "statuses": [
+          "rejected (5)",
+          "rejected (9)",
+          "accepted"
+        ]
+      },
+      "avl": {
+        "outcome": "proved",
+        "rounds": 12,
+        "wall_seconds": 2395.3,
+        "tokens_in": 2430035,
+        "tokens_out": 581848,
+        "cost_usd_estimate": 0.61,
+        "statuses": [
+          "no antt block",
+          "1 hole(s) left",
+          "rejected (2)",
+          "3 hole(s) left",
+          "rejected (2)",
+          "rejected (1)",
+          "4 hole(s) left",
+          "2 hole(s) left",
+          "1 hole(s) left",
+          "1 hole(s) left",
+          "rejected (1)",
+          "accepted"
+        ]
+      },
+      "midpoint": {
+        "outcome": "refuted",
+        "rounds": 1,
+        "wall_seconds": 27.5,
+        "tokens_in": 112873,
+        "tokens_out": 5210,
+        "cost_usd_estimate": 0.01,
+        "statuses": [
+          "accepted"
+        ]
+      }
+    },
+    "claude-sonnet-5-5": {
+      "stack-compiler": {
+        "outcome": "proved",
+        "rounds": 1,
+        "wall_seconds": 19.5,
+        "tokens_in": 73781,
+        "tokens_out": 2346,
+        "cost_usd_estimate": 0.09,
+        "statuses": [
+          "accepted"
+        ]
+      },
+      "run-length": {
+        "outcome": "proved",
+        "rounds": 1,
+        "wall_seconds": 108.0,
+        "tokens_in": 649477,
+        "tokens_out": 14627,
+        "cost_usd_estimate": 0.37,
+        "statuses": [
+          "accepted"
+        ]
+      },
+      "insertion-sort": {
+        "outcome": "proved",
+        "rounds": 1,
+        "wall_seconds": 95.0,
+        "tokens_in": 243279,
+        "tokens_out": 14145,
+        "cost_usd_estimate": 0.32,
+        "statuses": [
+          "accepted"
+        ]
+      },
+      "type-safety": {
+        "outcome": "proved",
+        "rounds": 1,
+        "wall_seconds": 130.1,
+        "tokens_in": 231670,
+        "tokens_out": 19476,
+        "cost_usd_estimate": 0.31,
+        "statuses": [
+          "accepted"
+        ]
+      },
+      "regex": {
+        "outcome": "proved",
+        "rounds": 1,
+        "wall_seconds": 359.1,
+        "tokens_in": 1220868,
+        "tokens_out": 54518,
+        "cost_usd_estimate": 0.97,
+        "statuses": [
+          "accepted"
+        ]
+      },
+      "avl": {
+        "outcome": "proved",
+        "rounds": 1,
+        "wall_seconds": 675.7,
+        "tokens_in": 630127,
+        "tokens_out": 112629,
+        "cost_usd_estimate": 1.69,
+        "statuses": [
+          "accepted"
+        ]
+      },
+      "midpoint": {
+        "outcome": "refuted",
+        "rounds": 1,
+        "wall_seconds": 12.7,
+        "tokens_in": 70104,
+        "tokens_out": 1454,
+        "cost_usd_estimate": 0.08,
+        "statuses": [
+          "accepted"
+        ]
+      }
+    }
+  }
+}

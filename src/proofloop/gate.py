@@ -123,7 +123,7 @@ def judge(challenge: Challenge, solution: str, tools: Toolchain, workdir: Path |
     if slow_kernel:
         slow = checker.recheck_slow(workdir)
         v.checks.append(Check("slow kernel (antt-core --kernel proved) rechecks the core terms", slow.exit == 0,
-                              f"exit {slow.exit}" + ("" if slow.exit == 0 else ": " + slow.text[-400:])))
+                              f"exit {slow.exit}: " + slow.text.strip()[-400:]))
 
     # 6. What exactly was proved: the elaborated statement, for the receipt.
     v.statement = checker.statement(workdir, challenge.target)

@@ -1,0 +1,9 @@
+src/Solution.antt:5:40: Scope: module `std.List` has no `nil-append` that can be named from here. Further on in this line, not found: `cons-append` (did you mean `count-append`?)
+src/Solution.antt:59:1: DependsOnUnadmitted: 8 declarations that depend on `nil-append`, which was not admitted, were not checked: seq-nil, nullable-sound (via seq-nil), seq-right, run-seq-app, run-star-app, complete-aux (via run-seq-app), sound-aux (via nullable-sound), solution (via sound-aux)
+src/Solution.antt:83:1: DependsOnUnadmitted: 1 declaration that depends on `cons-append`, which was not admitted, was not checked: deriv-sound
+src/Lib.antt:7:1: DependsOnUnadmitted: 1 declaration that depends on `solution`, which was not admitted, was not checked: verdict
+src/Spec.antt: 3 declaration(s) admitted, 0 rejected, 0 with holes
+src/Solution.antt: 16 declaration(s) admitted, 9 rejected, 0 with holes; 1 error outside any declaration
+src/Lib.antt: 0 declaration(s) admitted, 1 rejected, 0 with holes
+antt-project.json: library `challenge`: 3 module(s) (2 with errors, of these 1 with no error of their own, only declarations skipped because of other modules), 19 declaration(s) admitted, 10 not, with 36 module(s) of its dependencies (36 elaborated); native code enabled (nat: "native-extensions" in the project file): it answered in the checks of 16 kernel item(s) of this library or of what it reaches
+antt-project.json: 1 library checked together: 3 module(s), 2 with errors, 19 declaration(s) admitted, 10 not, in 0.42 s

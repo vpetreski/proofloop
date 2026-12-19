@@ -1,0 +1,6 @@
+from Prim.Native.Nat use ℕ, suc, zero
+from challenge.Spec use Claim
+from native.Nat use suc-ne-zero
+
+pub refutation : Claim → ⊥
+refutation c = suc-ne-zero zero (c 1 0)

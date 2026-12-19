@@ -1,0 +1,63 @@
+{
+  "challenge": "stack-compiler",
+  "title": "A verified compiler, in miniature",
+  "kind": "contract",
+  "outcome": "proved",
+  "checked_at": "2026-12-19T01:02:56+00:00",
+  "model": "claude-haiku-5-5",
+  "effort": "high",
+  "rounds": [
+    {
+      "round": 1,
+      "kernel_exit": 0,
+      "admitted": 3,
+      "rejected": 0,
+      "holes": 0,
+      "errors": [],
+      "model_seconds": 56.34553795796819,
+      "kernel_seconds": 0.3891671251039952,
+      "tokens_in": 73982,
+      "tokens_out": 13310,
+      "cost_usd": 0.00951746,
+      "note": "",
+      "status": "accepted"
+    }
+  ],
+  "round_count": 1,
+  "wall_seconds": 57.9,
+  "tokens_in": 73982,
+  "tokens_out": 13310,
+  "gate": [
+    {
+      "name": "no axioms, postulates or pragmas in Solution.antt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "antt check src (no holes, no cache) exits 0",
+      "ok": true,
+      "detail": "exit 0"
+    },
+    {
+      "name": "antt report verdict is \"accepted\"",
+      "ok": true,
+      "detail": "accepted"
+    },
+    {
+      "name": "no axioms reached",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "spec, harness and project file unchanged",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "kernel_verdict": "accepted",
+  "kernel_build": "src-106e3ba63ce527d80e8984d9d6841d9962bb0dfc6dcfa0a0c08d77ffe1d913bf.unidentified-38751-1797642175551727000",
+  "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "spec_sha256": "4724d2104dd66cfff34d157fa2496c9a8a773b74b662952915d1bf9f8d43138e",
+  "solution_sha256": "20b2b7f4c26b715c839b6ffe4a149294b0a65ba40d2dea1a29c68a01dfd47c3b",
+  "statement_sha256": "8268d46b3c6f8fb0b24771928b2300123890ce8269a9bb5d8e905f75be881174"
+}

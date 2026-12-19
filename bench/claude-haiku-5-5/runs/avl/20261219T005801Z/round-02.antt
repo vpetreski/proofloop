@@ -1,0 +1,4 @@
+from challenge.Spec use Contract
+
+pub solution : Contract
+solution = ?todo

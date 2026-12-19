@@ -3,7 +3,7 @@
 **Claude writes the code and the proof. A proof kernel decides. You only read the spec.**
 
 [![proofs](https://github.com/vpetreski/proofloop/actions/workflows/proofs.yml/badge.svg)](https://github.com/vpetreski/proofloop/actions/workflows/proofs.yml)
-· [the receipts](https://vpetreski.github.io/proofloop/) · [the article](https://vanja.io/rattle-proofloop/)
+· [the receipts](https://vpetreski.github.io/proofloop/) · [the article](https://vanja.io/anthropic-rattle/)
 
 When a model writes most of the code, reading all of it stops scaling. proofloop tries the other bargain:
 a person writes and reviews a short **spec**, Claude writes the **implementation and its proof**, and
@@ -21,17 +21,29 @@ says is believed. Only what the kernel accepts.
 
 ## The receipts
 
-| Challenge | What had to be proved | Outcome | Rounds | Wall time |
+| Challenge | What had to be proved | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
 |---|---|---|---|---|
-| [`stack-compiler`](challenges/stack-compiler/Spec.antt) | a compiler from arithmetic with variables to a stack machine leaves exactly the interpreter's answer on any stack, in any environment | PROVED | 1 | 22 s |
-| [`run-length`](challenges/run-length/Spec.antt) | run-length encoding is lossless **and** canonical | PROVED | 1 | 60 s |
-| [`insertion-sort`](challenges/insertion-sort/Spec.antt) | a sort's output is ascending and keeps every value's count | PROVED | 1 | 146 s |
-| [`midpoint`](challenges/midpoint/Spec.antt) | `lo + (hi - lo) / 2 ≡ (lo + hi) / 2` for all naturals | REFUTED (counterexample proved) | 1 | 22 s |
+| [`stack-compiler`](challenges/stack-compiler/Spec.antt) | a compiler from arithmetic with variables to a stack machine leaves exactly the interpreter's answer on any stack, in any environment | proved · 1 | proved · 1 | proved · 1 |
+| [`run-length`](challenges/run-length/Spec.antt) | run-length encoding is lossless **and** canonical | proved · 1 | proved · 1 | proved · 1 |
+| [`insertion-sort`](challenges/insertion-sort/Spec.antt) | a sort's output is ascending and keeps every value's count | proved · 1 | proved · 1 | proved · 1 |
+| [`type-safety`](challenges/type-safety/Spec.antt) | a type checker accepts exactly the well-typed programs, and every accepted program evaluates to a value of its type | proved · 1 | proved · 1 | proved · 2 |
+| [`regex`](challenges/regex/Spec.antt) | a regex matcher agrees with the textbook rules for alternation, sequence and star, both ways | proved · 1 | proved · 1 | proved · 3 |
+| [`avl`](challenges/avl/Spec.antt) | AVL insertion keeps the keys ascending, every node balanced with a correct cached height, and adds exactly the new key | proved · 2 | proved · 1 | proved · 12 |
+| [`midpoint`](challenges/midpoint/Spec.antt) | `lo + (hi - lo) / 2 ≡ (lo + hi) / 2` for all naturals | **refuted** · 1 | **refuted** · 1 | **refuted** · 1 |
 
-Model: Claude Opus 5.5 at effort `high`, through `claude -p`, on 2026-12-18. Each row links to its spec;
-[`proofs/`](proofs/) holds every accepted `Solution.antt` with its receipt, and [`runs/`](runs/) every round:
-what Claude wrote, and what the kernel said back. CI re-judges every committed proof from scratch on each
-push, with AnTT's fast kernel and again with its slow one.
+Each cell: the outcome, then the rounds until the gate passed. Effort `high`, through `claude -p` with read-only
+tools, on 2026-12-18 and 19. [`proofs/`](proofs/) holds the Opus `Solution.antt` files with their receipts,
+[`runs/`](runs/) every Opus round (what Claude wrote, and what the kernel said back), and
+[`bench/`](bench/) the same for Sonnet and Haiku, with [`bench/summary.json`](bench/summary.json): wall time,
+tokens and Claude Code's API-equivalent cost estimate per run. CI re-judges every committed proof from
+scratch on each push, with AnTT's fast kernel and again with its slow one.
+
+The rounds are where the loop earns its name. Opus's first AVL answer was 389 lines and the kernel checked
+none of them: line 229 used `as`, a reserved word, as a variable name. The parse error went back verbatim,
+Claude renamed it in two places and changed nothing else, and all 48 declarations were accepted. Haiku's
+first regex answer invented lemma names the library does not have; the kernel's scope errors said so, and
+round 3 was clean. Haiku's AVL tree took all twelve rounds the loop allows, about 40 minutes: the open goals
+went from four to two to one, and the twelfth submission, 377 lines, was accepted.
 
 ## The idea in one file
 
@@ -85,7 +97,7 @@ pub canonical : (xs : List ℕ) → Canonical (encode xs)
 
 Drop `canonical` and the spec still reads well. It also accepts an encoder that emits one run per
 element, which is lossless and compresses nothing; [the test suite proves it](tests/test_gate.py)
-(`test_weak_spec_accepts_a_useless_encoder`). That is the job that is left for a person: not reading 87
+(`test_weak_spec_accepts_a_useless_encoder`). That is the job that is left for a person: not reading 57
 lines of proof, but noticing that a 20-line spec forgot to say "and it must actually compress".
 
 ## Start here
@@ -103,7 +115,7 @@ git clone https://github.com/vpetreski/proofloop && cd proofloop
 python3 -m venv .venv && . .venv/bin/activate && pip install -e .
 proofloop doctor              # finds antt, its library and the AnTT skill
 proofloop verify              # re-judges every committed proof, no model involved
-python -m unittest -v         # the gate refuses every cheat in tests/fixtures
+python -m unittest discover -s tests   # the gate refuses every cheat in tests/fixtures
 proofloop run midpoint        # needs Claude Code (`claude`) signed in
 ```
 
@@ -124,7 +136,7 @@ proves it or proves its negation). Mark the record's fields `pub`. Check that th
   [CI](.github/workflows/proofs.yml). AnTT is a research preview, not security audited, with
   [known holes](https://github.com/anthropics/rattle/blob/main/antt/docs/soundness-record.md); do not use
   it, or this, for anything that matters yet.
-- **The gate**: about 150 lines of Python in [`gate.py`](src/proofloop/gate.py) and
+- **The gate**: about 280 lines of Python in [`gate.py`](src/proofloop/gate.py) and
   [`workspace.py`](src/proofloop/workspace.py), and the frozen harness in the latter.
 - **The spec**, which only a person can check against what they meant.
 - On macOS, `antt` finds no `/proc` and runs with no cache at all, so nothing is taken from a previous run;
@@ -132,7 +144,7 @@ proves it or proves its negation). Mark the record's fields `pub`. Check that th
   rechecks the core terms with `antt-core --kernel proved`, the second kernel whose rules Anthropic proved
   with Aeneas (that proof is not published).
 
-You do **not** trust Claude, its explanations, or the 174 lines of proof in `proofs/`.
+You do **not** trust Claude, its explanations, or the 892 lines of proof in `proofs/`.
 
 ## Why AnTT and not Rattle itself
 

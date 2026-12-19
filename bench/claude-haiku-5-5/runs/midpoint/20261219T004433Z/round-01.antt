@@ -1,0 +1,8 @@
+from challenge.Spec use Claim
+from Prim.Native.Nat use ℕ
+from std.Path use ◌≡◌
+
+-- Counterexample: lo = 3, hi = 1. Then hi - lo = 0, so the left side is 3,
+-- while (3 + 1) / 2 = 2. The closed terms compute, so the annotation on `e` holds.
+pub refutation : Claim → ⊥
+refutation f = let e : ◌≡◌ {A = ℕ} 3 2 = f 3 1 in absurd (omega e)

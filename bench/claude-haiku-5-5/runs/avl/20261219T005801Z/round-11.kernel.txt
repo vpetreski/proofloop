@@ -1,0 +1,8 @@
+src/Solution.antt:374:159: Scope: in `ins-ordered`: `subst` is not in scope: add `from std.Path use subst`, or add `subst` to a list of names from `std.Path` that is there (module `std.Path`, which a `use` line of this file names, has it, but no line brings it in)
+src/Solution.antt:376:5: note: 1 admitted declaration(s) rest on a refused definition, or on one that left something undetermined, and are not proved yet: solution (on ins-ordered)
+src/Lib.antt:7:1: note: 1 admitted declaration(s) rest on a refused definition, or on one that left something undetermined, and are not proved yet: verdict (on challenge.Solution.ins-ordered)
+src/Spec.antt: 7 declaration(s) admitted, 0 rejected, 0 with holes
+src/Solution.antt: 84 declaration(s) admitted, 1 rejected, 0 with holes, 1 of the rejected usable by signature (--allow-holes)
+src/Lib.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes
+antt-project.json: library `challenge`: 3 module(s) (1 with errors), 92 declaration(s) admitted, 1 not, with 47 module(s) of its dependencies (47 elaborated); native code enabled (nat: "native-extensions" in the project file): it answered in the checks of 674 kernel item(s) of this library or of what it reaches
+antt-project.json: 1 library checked together: 3 module(s), 1 with errors, 92 declaration(s) admitted, 1 not, in 0.41 s
