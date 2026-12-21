@@ -187,6 +187,13 @@ def index(items: list[tuple[Challenge, dict | None]]) -> str:
     return "".join(h)
 
 
+def model_order(model: str) -> tuple:
+    """Opus, then Sonnet, then Haiku, then anything else; within a line the newest version first."""
+    lines = ("opus", "sonnet", "haiku")
+    line = next((i for i, name in enumerate(lines) if f"-{name}-" in model), len(lines))
+    return line, [-int(n) for n in re.findall(r"\d+", model)], model
+
+
 def bench_table() -> str:
     from .cli import summarize
 
@@ -194,8 +201,7 @@ def bench_table() -> str:
     models = list(data["models"])
     if len(models) < 2:
         return ""
-    order = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]
-    models.sort(key=lambda m: order.index(m) if m in order else 99)
+    models.sort(key=model_order)
     h = ["<h2>Three models, same specs, same kernel · rounds until accepted</h2>",
          "<div style='overflow-x:auto'><table class='bench'><tr><th>challenge</th>"]
     h += [f"<th>{html.escape(m.replace('claude-', ''))}</th>" for m in models]

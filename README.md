@@ -119,7 +119,7 @@ python -m unittest discover -s tests   # the gate refuses every cheat in tests/f
 proofloop run midpoint        # needs Claude Code (`claude`) signed in
 ```
 
-`proofloop run CHALLENGE --model claude-opus-5-5 --effort high --rounds 12` runs the loop; `proofloop
+`proofloop run CHALLENGE --model claude-opus-5-6 --effort high --rounds 12` runs the loop; `proofloop
 site` renders [the receipts](https://vpetreski.github.io/proofloop/) into `docs/`. `$PROOFLOOP_CLAUDE`
 replaces the `claude` command, for example with a wrapper that picks an account.
 

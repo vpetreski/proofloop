@@ -147,7 +147,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("list", help="the challenges and their state").set_defaults(fn=cmd_list)
     r = sub.add_parser("run", help="let Claude prove a challenge, the kernel judging each round")
     r.add_argument("challenge", help="a challenge name, or 'all'")
-    r.add_argument("--model", default="claude-opus-5-5")
+    r.add_argument("--model", default="claude-opus-5-6")
     r.add_argument("--effort", default="high", help="Claude Code effort level (low … max)")
     r.add_argument("--rounds", type=int, default=12)
     r.add_argument("--bench", action="store_true",
