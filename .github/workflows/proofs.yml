@@ -1,7 +1,7 @@
 name: proofs
 
 # Every push re-judges every committed proof from scratch, on a fresh machine, with no cache:
-# the receipts in proofs/ are only as good as this job.
+# the receipts in proofs/ and bench/ are only as good as this job.
 on:
   push:
   pull_request:

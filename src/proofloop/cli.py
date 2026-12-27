@@ -5,9 +5,11 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from .antt import AnttMissing, Toolchain
-from .gate import judge
+from .gate import Verdict, judge
+from .loop import BENCH
 from .loop import run as run_loop
 from .loop import tty
 from .site import build as build_site
@@ -33,22 +35,61 @@ def cmd_run(args) -> int:
     return 1 if failed else 0
 
 
+def committed(wanted: str = "all") -> list[tuple[str, str, Path]]:
+    """Every committed proof as (model, challenge, folder): proofs/ first, then each bench/MODEL/proofs/.
+
+    A folder whose challenge is gone is listed too, so that it fails instead of being skipped.
+    """
+    known = Challenge.names()
+    roots = [("", PROOFS)]
+    if BENCH.is_dir():
+        roots += [(m.name, m / "proofs") for m in sorted(BENCH.iterdir()) if (m / "proofs").is_dir()]
+    found = []
+    for model, root in roots:
+        folders = {p.name for p in root.iterdir() if p.is_dir()} if root.is_dir() else set()
+        names = [n for n in known if n in folders] + sorted(folders - set(known))
+        found += [(model, n, root / n) for n in names if wanted in ("all", n)]
+    return found
+
+
+def check_receipt(receipt: dict, v: Verdict) -> list[str]:
+    """What the receipt says that this verdict does not bear out."""
+    problems = []
+    if receipt.get("outcome") != v.outcome:
+        problems.append(f"the receipt says {receipt.get('outcome')}, the gate says {v.outcome}")
+    for key, what in (("spec_sha256", "spec"), ("solution_sha256", "solution"),
+                      ("statement_sha256", "elaborated statement")):
+        if receipt.get(key) != getattr(v, key):
+            problems.append(f"the {what} is not the one the receipt was written for ({key})")
+    return problems
+
+
 def cmd_verify(args) -> int:
-    """Re-judge every committed proof from scratch. This is what CI runs."""
+    """Re-judge every committed proof from scratch, bench/ included. This is what CI runs."""
     tools = Toolchain.find()
-    names = Challenge.names() if args.challenge == "all" else [args.challenge]
+    known = Challenge.names()
+    if args.challenge != "all" and args.challenge not in known:
+        print(tty("31", f"no challenge named {args.challenge}: {', '.join(known)}"), file=sys.stderr)
+        return 2
+    found = committed(args.challenge)
+    for name in known if args.challenge == "all" else [args.challenge]:
+        if ("", name) not in {(model, n) for model, n, _ in found}:
+            print(f"{name:<14} {tty('33', 'open: no proof committed')}")
     bad = 0
-    for name in names:
-        sol = PROOFS / name / "Solution.antt"
-        if not sol.is_file():
-            print(f"{name:<14} {tty('33', 'no proof committed')}")
+    heading = ""
+    for model, name, folder in found:
+        if model != heading:
+            print(tty("1", f"bench/{model}"))
+            heading = model
+        missing = [f for f in ("Solution.antt", "receipt.json") if not (folder / f).is_file()]
+        if name not in known or missing:
+            bad += 1
+            why = f"no {' and no '.join(missing)}" if missing else "no such challenge"
+            print(f"{name:<14} {tty('31', 'FAILED'):<20} {why}")
             continue
-        ch = Challenge.load(name)
-        v = judge(ch, sol.read_text(), tools, slow_kernel=args.slow_kernel)
-        rec = PROOFS / name / "receipt.json"
-        expected = json.loads(rec.read_text()) if rec.is_file() else {}
-        same_spec = expected.get("spec_sha256") in (None, v.spec_sha256)
-        ok = v.passed and same_spec and expected.get("outcome", v.outcome) == v.outcome
+        v = judge(Challenge.load(name), (folder / "Solution.antt").read_text(), tools, slow_kernel=args.slow_kernel)
+        problems = check_receipt(json.loads((folder / "receipt.json").read_text()), v)
+        ok = v.passed and not problems
         bad += not ok
         word = tty("32", v.outcome.upper()) if ok else tty("31", "FAILED")
         print(f"{name:<14} {word:<20} kernel: {v.kernel_verdict:<10} {v.seconds:5.2f}s  spec {v.spec_sha256[:12]}")
@@ -61,16 +102,14 @@ def cmd_verify(args) -> int:
             for c in v.checks:
                 if not c.ok:
                     print(f"               ✗ {c.name} {c.detail}")
-            if not same_spec:
-                print("               ✗ the spec changed since this proof was recorded")
+            for problem in problems:
+                print(f"               ✗ {problem}")
             print("\n".join("               " + ln for ln in v.output.splitlines()[:20]))
     return 1 if bad else 0
 
 
 def summarize() -> dict:
     """One table of every model's latest result per challenge: proofs/ (the default model) and bench/."""
-    from .loop import BENCH
-
     def latest(folder):
         found = sorted(folder.glob("*/receipt.json")) + sorted(folder.glob("*/outcome.json"))
         found.sort(key=lambda f: f.parent.name)
@@ -106,8 +145,6 @@ def summarize() -> dict:
 
 
 def cmd_summary(args) -> int:
-    from .loop import BENCH
-
     data = summarize()
     BENCH.mkdir(exist_ok=True)
     (BENCH / "summary.json").write_text(json.dumps(data, indent=2) + "\n")
