@@ -35,8 +35,9 @@ Each cell: the outcome, then the rounds until the gate passed. Effort `high`, th
 tools, on 2026-12-18 and 19. [`proofs/`](proofs/) holds the Opus `Solution.antt` files with their receipts,
 [`runs/`](runs/) every Opus round (what Claude wrote, and what the kernel said back), and
 [`bench/`](bench/) the same for Sonnet and Haiku, with [`bench/summary.json`](bench/summary.json): wall time,
-tokens and Claude Code's API-equivalent cost estimate per run. CI re-judges every committed proof from
-scratch on each push, with AnTT's fast kernel and again with its slow one.
+tokens and Claude Code's API-equivalent cost estimate per run. CI re-judges every committed proof, all
+three models', from scratch on each push, with AnTT's fast kernel and again with its slow one, and fails if a
+receipt names another spec, solution, statement or outcome than the files beside it.
 
 The rounds are where the loop earns its name. Opus's first AVL answer was 389 lines and the kernel checked
 none of them: line 229 used `as`, a reserved word, as a variable name. The parse error went back verbatim,
