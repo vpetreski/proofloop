@@ -147,6 +147,8 @@ proves it or proves its negation). Mark the record's fields `pub`. Check that th
 
 You do **not** trust Claude, its explanations, or the 892 lines of proof in `proofs/`.
 
+A way past the gate is a security problem: [SECURITY.md](SECURITY.md) says how to report one privately.
+
 ## Why AnTT and not Rattle itself
 
 Rattle's compiler needs x86-64 Linux, 32 GiB and a four-to-six-hour bootstrap. AnTT is the part that
